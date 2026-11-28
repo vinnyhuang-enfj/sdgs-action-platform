@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="/static/css/style.css?v=20261020_required_markers">
-  <link rel="stylesheet" href="/static/css/design-system.css?v=20261128_wide">
+  <link rel="stylesheet" href="/static/css/design-system.css?v=20261129_carbonhdr">
   <link rel="stylesheet" href="/static/css/nsp.css?v=20261101_completion_notice">
   <script>
     tailwind.config = {
@@ -112,7 +112,7 @@
           <h2 class="text-xl font-black text-slate-900 mt-1">碳足跡盤查表</h2>
           <p class="text-xs text-slate-500">今天的練習：不只統計碳排總量，而是說清楚「最有感的減碳切入點」。</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="worksheet-actions flex flex-wrap items-center gap-2">
           <button type="button" onclick="CarbonInventory.newForm()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">＋ 新增空白表單</button>
           <button type="button" onclick="CarbonInventory.openHistory()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors">📜 歷史盤查表 (<span id="ciHistoryCount">0</span>)</button>
           <button type="button" id="ciSaveDraftBtn" onclick="CarbonInventory.save('draft')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-colors">💾 儲存為草稿</button>

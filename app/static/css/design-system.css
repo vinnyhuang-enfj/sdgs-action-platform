@@ -334,6 +334,8 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 #adminSubPane_dashboard canvas { width: 100% !important; }
 #tabPane_worksheet > .page-header { min-height: 190px; background: linear-gradient(90deg,#f5fdfa 35%,#f5fdfa88 65%,#f5fdfa22),url('../images/worksheet.png') right center / 48% auto no-repeat; }
 #tabPane_worksheet > .page-header > div:first-child { max-width: 620px; }
+#tabPane_carbon > .page-header { min-height: 190px; background: linear-gradient(90deg,#f5fdfa 35%,#f5fdfa88 65%,#f5fdfa22),url('../images/carbon-inventory.jpg') right center / 48% auto no-repeat; }
+#tabPane_carbon > .page-header > div:first-child { max-width: 620px; }
 .worksheet-actions { margin-left: auto; align-self: flex-end; flex-wrap: wrap; }
 .action-options { gap: 12px; max-height: 430px; }
 .action-option { background: white; border-radius: 16px; align-items: center; min-height: 96px; padding: 16px; }
@@ -437,6 +439,7 @@ html { scrollbar-width: thin; }
  .course-welcome.page-header { background:linear-gradient(#f3fcf8 0 70%,#f3fcf800 80%),url('/static/images/course-community.png') right bottom / auto 150px no-repeat; padding-bottom:160px; }
  .course-welcome > div { max-width:100%; }
  #tabPane_worksheet > .page-header { background:linear-gradient(#f5fdfaee,#f5fdfaee),url('../images/worksheet.png') right center/cover; }
+ #tabPane_carbon > .page-header { background:linear-gradient(#f5fdfaee,#f5fdfaee),url('../images/carbon-inventory.jpg') right center/cover; }
  .platform-account > .account-avatar { display:grid; }
 }
 
