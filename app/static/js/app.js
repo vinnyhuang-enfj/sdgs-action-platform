@@ -213,7 +213,8 @@ function switchTab(tabId) {
     return;
   }
   state.activeTab = tabId;
-  document.getElementById("worksheetTools")?.classList.toggle("hidden", tabId !== "worksheet");
+  const worksheetGroup = ["worksheet", "sdgs", "earth_defense", "leaderboard"].includes(tabId);
+  document.getElementById("worksheetTools")?.classList.toggle("hidden", !worksheetGroup);
   document.querySelectorAll(".tab-pane").forEach(el => el.classList.add("hidden"));
   document.querySelectorAll("[data-nav-tab]").forEach(el => {
     el.removeAttribute("aria-current");
@@ -229,6 +230,10 @@ function switchTab(tabId) {
     targetTabBtn.setAttribute("aria-current", "page");
     targetTabBtn.classList.add("text-emerald-700", "bg-emerald-50", "border-b-2", "border-emerald-600");
     targetTabBtn.classList.remove("text-slate-600");
+  }
+  // 延伸學習工具（速查表／地球保衛戰／英雄榜）屬於連動分析練習單：主選單維持標示
+  if (worksheetGroup && tabId !== "worksheet") {
+    document.querySelector('.platform-nav [data-nav-tab="worksheet"]')?.setAttribute("aria-current", "true");
   }
 
   if (tabId === "worksheet") void Promise.all([loadCenterActions(), loadSDGsData()]);

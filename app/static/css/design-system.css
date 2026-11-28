@@ -66,9 +66,9 @@ body:has(#tabPane_admin:not(.hidden) #adminSubPane_attendance:not(.hidden)) > .p
 .platform-nav { background: white; border-top: 1px solid #eef3f2; overflow-x: auto; }
 .platform-nav-inner { max-width: var(--layout-max); margin: auto; display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); align-items: stretch; gap: 7px; padding: 9px var(--layout-pad); }
 .platform-nav button, .platform-nav a { display: flex; flex: 1 0 auto; justify-content: center; align-items: center; gap: 9px; border-radius: 11px; border: 0; min-height: 46px; padding: 9px 17px; font-size: 14px; font-weight: 700; color: #30483e; background: transparent; text-decoration: none; white-space: normal; text-align: center; cursor: pointer; }
-.platform-nav [aria-current="page"] { background: var(--module-ink); color: white; box-shadow: 0 3px 8px #15803d18; }
+.platform-nav [aria-current] { background: var(--module-ink); color: white; box-shadow: 0 3px 8px #15803d18; }
 .platform-nav a:hover, .platform-nav button:hover { background: #eef8f1; color: var(--module-ink); }
-.platform-nav [aria-current="page"]:hover { background: var(--module-ink); color: white; }
+.platform-nav [aria-current]:hover { background: var(--module-ink); color: white; }
 .platform-nav span { font-size: 21px; line-height: 1; }
 .platform-tools { max-width: var(--layout-max); margin: auto; padding: 5px var(--layout-pad) 9px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 19px; background: white; color: var(--ds-muted); font-size: 11px; }
 .platform-tools button { min-height: 44px; border: 1px solid var(--ds-green-ink); border-radius: 10px; background: var(--ds-soft); color: var(--ds-green-ink); font-size: 13px; font-weight: 700; padding: 9px var(--layout-pad); cursor: pointer; box-shadow: 0 2px 4px #15803d12; }
@@ -291,7 +291,7 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 .platform-brand small { font-size: 13px; letter-spacing: 0; }
 .platform-nav-inner { gap: 4px; }
 .platform-nav a, .platform-nav button { height: 48px; min-height: 48px; padding: 8px 10px; white-space: nowrap; font-size: 14px; font-weight: 600; }
-.platform-nav [aria-current="page"], .platform-nav [aria-current="page"]:hover { background: var(--ds-green-ink); }
+.platform-nav [aria-current], .platform-nav [aria-current]:hover { background: var(--ds-green-ink); }
 .platform-account { min-width: 0; }
 .ui-account-frame { width: 420px; max-width: 100%; height: 58px; border: 0; display: block; color-scheme: light; }
 .platform-footer { background: white; border-top: 1px solid var(--ds-border); margin-top: auto; padding-block: 24px; color: var(--ds-muted); font-size: 13px; }
