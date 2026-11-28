@@ -9,10 +9,10 @@
 
   var WRITE_WORDS = /新增|修改|刪除|編輯|匯入|儲存|上傳|發布|發佈|送出|提交|批次|重設|重置|移除|建立|補登|登記|套用|初始化|清空|還原|排序調整|設為|更新|載入預設值|簽到|請假|補課登錄|取消：/;
   // 指定一律反灰的按鈕（即使含「匯出」等檢視字樣）
-  var FORCE_LOCK = /Word\s*匯出|匯出成 Word|批閱評分|批閱|評分送出|^確認$|^確定$/;
-  var SAFE_WORDS = /匯出|下載|搜尋|查詢|檢視|預覽|篩選|登入|登出|切換帳號|關閉|返回|上一頁|下一頁|重新整理|列印|重設所有條件|清除篩選|^課程登錄/;
+  var FORCE_LOCK = /匯出|下載|export|CSV|XLSX|\.docx|Word|批閱評分|批閱|評分送出|^確認$|^確定$/i;
+  var SAFE_WORDS = /搜尋|查詢|檢視|預覽|篩選|登入|登出|切換帳號|關閉|返回|上一頁|下一頁|重新整理|列印|重設所有條件|清除篩選|^課程登錄/;
   var EXEMPT_CONTAINERS = "#adminLoginModal, #studentLoginModal, .viewer-guard-banner";
-  var MESSAGE = "系統檢視員僅能檢視資料，無法新增、修改、刪除或編輯";
+  var MESSAGE = "系統檢視員僅能檢視資料，無法新增、修改、刪除、編輯或匯出";
 
   function tokenRole() {
     try {
@@ -79,6 +79,10 @@
     if (el.dataset.viewerLocked) return;
     el.dataset.viewerLocked = "1";
     if ("disabled" in el) el.disabled = true;
+    if (el.tagName === "A" && el.hasAttribute("href")) {
+      el.dataset.viewerHref = el.getAttribute("href");
+      el.removeAttribute("href");
+    }
     el.setAttribute("aria-disabled", "true");
     el.setAttribute("title", MESSAGE);
     el.classList.add("viewer-locked");
@@ -98,7 +102,8 @@
       if ("readOnly" in fields[f]) fields[f].readOnly = true;
     }
     var nodes = (root || document).querySelectorAll(
-      "button, a[onclick], label[for], [role=button], input[type=submit], input[type=button], input[type=file], .staff-cb, .student-cb, input[type=checkbox][onchange]"
+      "button, a[onclick], a[download], a[href*='export'], a[href*='sample'], a[href$='.xlsx'], a[href$='.csv'], a[href$='.docx'], " +
+      "label[for], [role=button], input[type=submit], input[type=button], input[type=file], .staff-cb, .student-cb, input[type=checkbox][onchange]"
     );
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -131,6 +136,7 @@
         var el = locked[i];
         delete el.dataset.viewerLocked;
         if ("disabled" in el) el.disabled = false;
+        if (el.dataset.viewerHref) { el.setAttribute("href", el.dataset.viewerHref); delete el.dataset.viewerHref; }
         el.removeAttribute("aria-disabled");
         el.classList.remove("viewer-locked");
         if (el.getAttribute("title") === MESSAGE) el.removeAttribute("title");

@@ -78,6 +78,21 @@ class ViewerRoleTests(unittest.TestCase):
             self.assertEqual(conn.execute("SELECT count(*) FROM worksheets").fetchone()[0], 1)
             self.assertEqual(conn.execute("SELECT count(*) FROM admin").fetchone()[0], 2)
 
+    def test_viewer_cannot_export_or_download(self):
+        for path in ("/api/admin/staff/export-xlsx", "/api/admin/students/export-xlsx", "/api/admin/staff/export-csv",
+                     "/api/admin/categories/export.xlsx", "/api/admin/categories/sample.xlsx",
+                     "/api/worksheets/1/export-docx", "/api/matching-admin/export/csv",
+                     "/attendance-admin/api/admin/courses/1/attendance/export"):
+            response = self.client.get(path, headers=self.viewer)
+            self.assertEqual(response.status_code, 403, path + " " + response.text)
+            self.assertEqual(response.json().get("code"), "VIEWER_READ_ONLY")
+        response = self.client.get("/api/admin/staff/export-xlsx?token=" + self.viewer["Authorization"][7:])
+        self.assertEqual(response.status_code, 403, response.text)
+
+    def test_admin_can_still_export(self):
+        response = self.client.get("/api/admin/staff/export-xlsx", headers=self.admin)
+        self.assertEqual(response.status_code, 200, response.text)
+
     def test_viewer_can_still_log_out(self):
         response = self.client.post("/api/auth/logout", headers=self.viewer)
         self.assertNotEqual(response.status_code, 403, response.text)

@@ -1294,11 +1294,15 @@ install_sso(app, require_user)
 # --- 系統檢視員：唯讀保護（伺服器端強制） -------------------------------------
 READ_ONLY_METHODS = {"GET", "HEAD", "OPTIONS"}
 VIEWER_WRITE_EXEMPT = ("/api/auth/",)  # 登入、登出、單一登入與切換學年度
+# 匯出／下載（Excel、CSV、Word、範例檔）系統檢視員一律不可使用
+VIEWER_EXPORT_PATH = re.compile(r"export|sample|\.xlsx$|\.csv$|\.docx?$", re.IGNORECASE)
 
 
 async def viewer_read_only(request: Request, call_next):
     path = request.url.path
-    if request.method not in READ_ONLY_METHODS and not path.startswith(VIEWER_WRITE_EXEMPT):
+    is_write = request.method not in READ_ONLY_METHODS and not path.startswith(VIEWER_WRITE_EXEMPT)
+    is_export = path.startswith(("/api/", "/attendance-admin/")) and bool(VIEWER_EXPORT_PATH.search(path))
+    if is_write or is_export:
         authorization = request.headers.get("authorization")
         query_token = request.query_params.get("token")
         if not authorization and not query_token and path.startswith("/attendance-admin/"):
@@ -1309,7 +1313,7 @@ async def viewer_read_only(request: Request, call_next):
                                            token=None if authorization else query_token)
             if user and user.get("role") == VIEWER_ROLE:
                 return JSONResponse(status_code=403, headers={"Cache-Control": "no-store"}, content={
-                    "detail": "系統檢視員僅能檢視資料，無法新增、修改、刪除或編輯",
+                    "detail": "系統檢視員僅能檢視資料，無法新增、修改、刪除、編輯或匯出",
                     "code": "VIEWER_READ_ONLY"})
     return await call_next(request)
 
