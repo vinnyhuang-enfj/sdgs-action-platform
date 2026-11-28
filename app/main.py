@@ -186,6 +186,8 @@ from app.nsp import install_nsp
 install_nsp(app, require_user, require_admin)
 from app.carbon_factors import install_carbon_factors
 install_carbon_factors(app, require_admin, get_db)
+from app.carbon_inventory import install_carbon_inventory
+install_carbon_inventory(app, require_user, require_admin, get_db, STAFF_ROLES, get_account_type)
 
 
 @app.api_route("/api/matching-admin/{path:path}", methods=["GET", "PUT", "DELETE"])

@@ -207,8 +207,8 @@ function handleAdminAccess() {
 
 function switchTab(tabId) {
   if (state.activeTab === "nsp" && tabId !== "nsp") window.NSP?.stop();
-  if (tabId === "worksheet" && state.user?.account_type !== "student" && state.user?.role !== "student") {
-    state.studentDestination = "worksheet";
+  if ((tabId === "worksheet" || tabId === "carbon") && state.user?.account_type !== "student" && state.user?.role !== "student") {
+    state.studentDestination = tabId;
     if (!state.token || state.user) showLoginModal(true);
     return;
   }
@@ -235,6 +235,7 @@ function switchTab(tabId) {
   if (tabId === "sdgs") void loadSDGsData();
   if (tabId === "earth_defense") void loadGameSettings();
   if (tabId === "nsp") window.NSP?.load();
+  if (tabId === "carbon") window.CarbonInventory?.open();
   if (tabId === "leaderboard") loadLeaderboard();
   if (tabId === "admin") loadAdminDashboard();
   if (tabId === "earth_defense") {
@@ -265,6 +266,7 @@ async function checkAuth(loadWorksheets = true) {
       updateUserUI();
       showLoginModal(false);
       if (state.studentDestination === "worksheet") switchTab("worksheet");
+      if (state.studentDestination === "carbon") { state.studentDestination = null; switchTab("carbon"); }
       if (state.activeTab === "nsp" || state.studentDestination === "nsp") switchTab("nsp");
       if (loadWorksheets && state.user.role === "student") await loadMyWorksheets(true);
     } else if (res.status === 401 || res.status === 403) {
@@ -360,6 +362,7 @@ async function handleLogin(e, explicitStudentId = null) {
       switchTab("worksheet");
     }
     if (state.studentDestination === "nsp") { state.studentDestination = null; switchTab("nsp"); }
+    if (state.studentDestination === "carbon") { state.studentDestination = null; switchTab("carbon"); }
     if (state.activeTab === "worksheet") void loadMyWorksheets(true);
   } catch (err) {
     errorEl.textContent = err.message || "無法連線，請稍候再試。";
@@ -425,6 +428,7 @@ function handleLogout() {
   state.worksheetsList = [];
   localStorage.removeItem("sdgs_token");
   // 清空前台練習單所有欄位，防止前一位使用者的資料殘留
+  window.CarbonInventory?.reset();
   createNewWorksheet(false);
   const nameEl = document.getElementById("ws_userName");
   if (nameEl) nameEl.value = "";
@@ -1918,6 +1922,7 @@ window.switchAdminSubTab = function(subTab) {
   if (subTab === "categories") loadAdminCategories();
   if (subTab.startsWith("nsp_")) window.NSP?.admin(subTab);
   if (subTab === "carbon_factors") window.CarbonFactors?.load();
+  if (subTab === "carbon_scores") window.CarbonInventory?.admin();
 };
 
 async function loadAttendanceAdmin() {

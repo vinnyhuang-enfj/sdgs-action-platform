@@ -27,6 +27,18 @@
     }
   </script>
   <link rel="stylesheet" href="/static/css/responsive.css?v=20261027_rwd">
+  <style>
+    .ci-table th, .ci-table td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: middle; }
+    .ci-table th { font-weight: 800; text-align: center; }
+    .ci-table th.ci-pick, .ci-table td.ci-pick { background: #fefce8; }
+    .ci-table input, .ci-table select { width: 100%; min-width: 0; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 6px; font-size: 12px; background: #fff; }
+    .ci-table input[readonly] { background: transparent; border-color: transparent; font-variant-numeric: tabular-nums; }
+    .ci-table select:disabled, .ci-table input:disabled { background: #f1f5f9; color: #64748b; }
+    .ci-table .ci-missing { border-color: #dc2626 !important; box-shadow: 0 0 0 2px rgba(220,38,38,.15); }
+    .ci-table tr.ci-row-error td { background: #fef2f2; }
+    .ci-admin-tab { color: #475569; background: #f1f5f9; }
+    .ci-admin-tab[aria-selected="true"] { color: #fff; background: #047857; }
+  </style>
 </head>
 <body class="sdgs-shell bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -84,13 +96,102 @@
       <div class="module-grid">
         <article class="module-card ds-card" data-module="matching"><div class="module-art"><img src="/static/images/matching.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">01</span></div><div class="module-copy"><h3>SDGs 配對遊戲</h3><p>透過遊戲與挑戰，認識 17 項目標與 169 項細項，培養永續行動力。</p><a class="ds-button module-enter" href="https://sdgs-matching-game-demo.vercel.app/">進入模組 <span aria-hidden="true">→</span></a></div></article>
         <article class="module-card ds-card" data-module="analysis"><div class="module-art"><img src="/static/images/worksheet.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">02</span></div><div class="module-copy"><h3>連動分析練習單</h3><p>從中心行動出發，練習放射、拉扯與因果分析，建立跨領域思維。</p><button class="ds-button module-enter" data-open-tab="worksheet">進入模組 <span aria-hidden="true">→</span></button></div></article>
-        <article class="module-card ds-card" data-module="carbon"><div class="module-art"><img src="/static/images/carbon.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">03</span></div><div class="module-copy"><h3>碳足跡盤查表</h3><p>記錄活動數據、理解碳足跡，將低碳生活落實於每一次行動。</p><button class="ds-button module-enter" disabled>尚未開放</button></div></article>
+        <article class="module-card ds-card" data-module="carbon"><div class="module-art"><img src="/static/images/carbon.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">03</span></div><div class="module-copy"><h3>碳足跡盤查表</h3><p>記錄活動數據、理解碳足跡，將低碳生活落實於每一次行動。</p><button class="ds-button module-enter" data-open-tab="carbon">進入模組 <span aria-hidden="true">→</span></button></div></article>
         <article class="module-card ds-card" data-module="food"><div class="module-art"><img src="/static/images/toolbox.png" alt="智慧工具箱與數位學習工具插圖" width="1536" height="1024" loading="lazy"><span class="module-number">04</span></div><div class="module-copy"><h3>智慧工具箱</h3><p>探索智慧學習與數位工具，讓分析與實踐更有效率。</p><button class="ds-button module-enter" data-open-tab="food">進入模組 <span aria-hidden="true">→</span></button></div></article>
       </div>
       <div class="practice-values"><div><span aria-hidden="true">◎</span><h3>以知識為起點</h3><p>理解 SDGs，連結生活與社會議題。</p></div><div><span aria-hidden="true">↗</span><h3>以分析看見關聯</h3><p>梳理影響、釐清因果，做出有依據的判斷。</p></div><div><span aria-hidden="true">❧</span><h3>以行動創造改變</h3><p>將學習轉化為具體可觀察的永續實踐。</p></div></div>
     </section>
     <section id="tabPane_nsp" class="tab-pane hidden" aria-label="NSP數位學習"><div id="nspApp"></div></section>
-    <section id="tabPane_carbon" class="tab-pane hidden ds-card coming-soon" data-module="carbon"><img src="/static/images/carbon.png" alt="碳足跡分析主題插圖"><div><span class="eyebrow">模組 03・尚未開放</span><h2>碳足跡盤查表</h2><p>此模組尚未連接功能程式，開放後可在此進行碳足跡盤查。</p><button class="ds-button" data-open-tab="home">返回首頁</button></div></section>
+    <!-- ======================================================================= -->
+    <!-- 碳足跡盤查表（學員填寫） -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_carbon" data-module="carbon" class="tab-pane hidden space-y-6" aria-label="碳足跡盤查表">
+      <div class="page-header bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">佛光永續學院專用教材</span>
+          <h2 class="text-xl font-black text-slate-900 mt-1">碳足跡盤查表</h2>
+          <p class="text-xs text-slate-500">今天的練習：不只統計碳排總量，而是說清楚「最有感的減碳切入點」。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="CarbonInventory.newForm()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">＋ 新增空白表單</button>
+          <button type="button" onclick="CarbonInventory.openHistory()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors">📜 歷史盤查表 (<span id="ciHistoryCount">0</span>)</button>
+          <button type="button" id="ciSaveDraftBtn" onclick="CarbonInventory.save('draft')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-colors">💾 儲存為草稿</button>
+          <button type="button" id="ciSubmitBtn" onclick="CarbonInventory.save('submitted')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md shadow-emerald-600/20 transition-all">🚀 正式提交盤查表</button>
+        </div>
+      </div>
+
+      <div id="ciStatusBanner" class="hidden rounded-2xl border p-4 text-sm" role="status" aria-live="polite"></div>
+
+      <form id="ciForm" class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8" novalidate onsubmit="event.preventDefault()">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <label for="ci_userName" class="block text-xs font-bold text-slate-700 mb-1">學員姓名</label>
+            <input type="text" id="ci_userName" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium" readonly>
+          </div>
+          <div>
+            <label for="ci_unitName" class="block text-xs font-bold text-slate-700 mb-1">所屬分會／分團／童軍團<span class="required-marker" aria-hidden="true"> *</span></label>
+            <input type="text" id="ci_unitName" maxlength="100" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="例如：大慈佛光童軍團、北投第一分會">
+          </div>
+        </div>
+
+        <fieldset class="space-y-3 min-w-0">
+          <legend class="font-extrabold text-base text-slate-900"><span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">一</span>活動日期區間</span></legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="ci_startDate" class="block text-sm font-semibold text-slate-700 mb-1">開始日期<span class="required-marker" aria-hidden="true"> *</span></label>
+              <input type="date" id="ci_startDate" class="w-full min-w-0 text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div class="min-w-0">
+              <label for="ci_endDate" class="block text-sm font-semibold text-slate-700 mb-1">結束日期<span class="required-marker" aria-hidden="true"> *</span></label>
+              <input type="date" id="ci_endDate" class="w-full min-w-0 text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="space-y-3">
+          <label for="ci_activityName" class="flex items-center gap-2 font-extrabold text-base text-slate-900"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">二</span>活動名稱<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="text" id="ci_activityName" maxlength="200" autocomplete="off" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 focus:ring-emerald-500" placeholder="例如：2026 淨灘環保日">
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <h3 class="flex items-center gap-2 font-extrabold text-base text-slate-900"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">三</span>活動內容</h3>
+            <p class="text-xs text-slate-500">依序選擇 <strong>四大類別 → 大類別 → 碳係數名稱</strong>（可輸入關鍵字搜尋），數值與宣告單位會自動帶入；碳排放量＝數值 × 數量。標示 <span class="text-red-600 font-bold">*</span> 為必填，空白列請刪除。</p>
+          </div>
+          <p id="ciFactorHint" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
+          <div class="overflow-x-auto rounded-2xl border border-slate-300">
+            <table class="ci-table min-w-[1280px] w-full text-xs border-collapse">
+              <thead class="bg-slate-50 text-slate-700">
+                <tr>
+                  <th scope="col" class="w-28">活動階段</th>
+                  <th scope="col" class="w-14">編號</th>
+                  <th scope="col" class="w-44">工作事項<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-28 ci-pick">四大類別<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-32 ci-pick">大類別<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-56 ci-pick">碳係數名稱<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-24 ci-pick">數值 (kgCO₂e)<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-24 ci-pick">數值 (kgCO₂e)<span class="text-red-600"> *</span><br><span class="font-normal">十進位</span></th>
+                  <th scope="col" class="w-24 ci-pick">宣告單位<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-20">數量<span class="text-red-600"> *</span></th>
+                  <th scope="col" class="w-32">備註</th>
+                  <th scope="col" class="w-28">碳排放量<br>KgCO2e</th>
+                  <th scope="col" class="w-12"><span class="sr-only">刪除</span></th>
+                </tr>
+              </thead>
+              <tbody id="ciRows"><tr><td colspan="13" class="text-center text-slate-500 py-6">載入中…</td></tr></tbody>
+              <tfoot>
+                <tr class="bg-emerald-50">
+                  <td colspan="11" class="text-right font-bold text-slate-700">總碳排放量 KgCO2e</td>
+                  <td class="text-right font-black text-emerald-800" id="ciTotal">0.0000</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div id="ciDatalists" hidden></div>
+        </div>
+      </form>
+    </section>
     <section id="tabPane_food" class="tab-pane hidden space-y-6" data-module="food">
       <div class="ds-card toolbox-heading">
         <div><span class="eyebrow">智慧工具・持續擴充</span><h2>智慧工具箱</h2><p>選擇實用工具，讓日常學習、分析與永續實踐更有效率。</p></div>
@@ -610,11 +711,50 @@
       <!-- 碳足跡盤查表(評分) -->
       <div id="adminSubPane_carbon_scores" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🌿</span> 碳足跡盤查表(評分)</h3>
-        <p class="text-xs text-slate-500 mt-1">檢視與評分學員提交的碳足跡盤查表。</p>
-        <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-          <div class="text-4xl mb-2">🚧</div>
-          <p class="font-bold text-slate-600">功能建置中</p>
-          <p class="text-xs mt-1">此管理功能將於後續版本開放。</p>
+        <p class="text-xs text-slate-500 mt-1">檢視與評分學員提交的碳足跡盤查表，並維護盤查表的活動階段。</p>
+        <div class="mt-5 flex gap-2 border-b border-slate-200" role="tablist" aria-label="碳足跡盤查表(評分)">
+          <button type="button" role="tab" id="ciAdminTab_scores" aria-selected="true" onclick="CarbonInventory.adminTab('scores')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">盤查表評分</button>
+          <button type="button" role="tab" id="ciAdminTab_stages" aria-selected="false" onclick="CarbonInventory.adminTab('stages')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">活動階段</button>
+        </div>
+
+        <div id="ciAdminPane_scores" role="tabpanel" aria-labelledby="ciAdminTab_scores" class="pt-5">
+          <form class="flex flex-wrap items-end gap-x-5 gap-y-3" onsubmit="event.preventDefault(); CarbonInventory.adminSearch(1);">
+            <label class="text-sm font-bold text-slate-700">狀態
+              <select id="ciAdminStatus" class="ml-1 text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="">全部（不含草稿）</option><option value="submitted">待評分</option><option value="graded">已評分</option><option value="draft">草稿</option>
+              </select></label>
+            <label class="text-sm font-bold text-slate-700">關鍵字
+              <input id="ciAdminKeyword" type="search" placeholder="學員姓名、所屬單位、活動名稱" class="ml-1 text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[14rem]"></label>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">查詢</button>
+            <button type="button" onclick="CarbonInventory.adminClear()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">清除篩選</button>
+          </form>
+          <p id="ciAdminSummary" class="mt-4 text-sm font-bold text-slate-700" role="status" aria-live="polite"></p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[980px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs">
+                <tr><th class="px-3 py-2 text-left">學員姓名</th><th class="px-3 py-2 text-left">所屬單位</th><th class="px-3 py-2 text-left">活動名稱</th><th class="px-3 py-2 text-left">活動日期</th><th class="px-3 py-2 text-right">項目數</th><th class="px-3 py-2 text-right">總碳排放量 (kgCO₂e)</th><th class="px-3 py-2 text-center">狀態</th><th class="px-3 py-2 text-center">分數</th><th class="px-3 py-2 text-left">最後更新</th><th class="px-3 py-2 text-center">操作</th></tr>
+              </thead>
+              <tbody id="ciAdminRows"><tr><td colspan="10" class="px-3 py-8 text-center text-slate-400">載入中…</td></tr></tbody>
+            </table>
+          </div>
+          <div id="ciAdminPager" class="mt-3 flex items-center justify-between text-xs text-slate-600"></div>
+        </div>
+
+        <div id="ciAdminPane_stages" role="tabpanel" aria-labelledby="ciAdminTab_stages" class="pt-5 hidden">
+          <p class="text-xs text-slate-500">活動階段會依「排序」顯示在前台盤查表的活動內容，編號依序為 1、2、3…。已被盤查表引用的活動階段不可刪除。</p>
+          <form id="ciStageForm" class="mt-4 flex flex-wrap items-end gap-3" onsubmit="event.preventDefault(); CarbonInventory.createStage();">
+            <label class="text-sm font-bold text-slate-700">活動階段名稱<span class="text-red-600"> *</span>
+              <input id="ciStageName" maxlength="30" class="ml-1 text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white" placeholder="例如：交通接駁"></label>
+            <label class="text-sm font-bold text-slate-700">排序
+              <input id="ciStageOrder" type="number" step="1" class="ml-1 w-24 text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white" placeholder="自動"></label>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">＋ 新增活動階段</button>
+          </form>
+          <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[640px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr><th class="px-3 py-2 text-left w-20">排序</th><th class="px-3 py-2 text-left">活動階段</th><th class="px-3 py-2 text-right w-28">引用次數</th><th class="px-3 py-2 text-left w-44">最後更新</th><th class="px-3 py-2 text-center w-40">操作</th></tr></thead>
+              <tbody id="ciStageRows"><tr><td colspan="5" class="px-3 py-8 text-center text-slate-400">載入中…</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1379,6 +1519,28 @@
   </div>
 
   <!-- My Worksheets Modal -->
+  <!-- 碳足跡盤查表：學員歷史紀錄 -->
+  <div id="ciHistoryModal" role="dialog" aria-modal="true" aria-labelledby="ciHistoryTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b flex items-center justify-between">
+        <h3 id="ciHistoryTitle" class="font-black text-base text-slate-900">我的碳足跡盤查表歷史紀錄</h3>
+        <button type="button" onclick="CarbonInventory.closeModal('ciHistoryModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold" aria-label="關閉">✕</button>
+      </div>
+      <div id="ciHistoryList" class="p-5 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 碳足跡盤查表：後台檢視與評分 -->
+  <div id="ciDetailModal" role="dialog" aria-modal="true" aria-labelledby="ciDetailTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b flex items-center justify-between gap-4">
+        <h3 id="ciDetailTitle" class="font-black text-base text-slate-900">碳足跡盤查表</h3>
+        <button type="button" onclick="CarbonInventory.closeModal('ciDetailModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold" aria-label="關閉">✕</button>
+      </div>
+      <div id="ciDetailBody" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
   <div id="myWorksheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="worksheet-history-dialog bg-white rounded-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex justify-between items-center">
@@ -1414,9 +1576,10 @@
 
   <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
-  <script src="/static/js/app.js?v=20261128_cfp"></script>
+  <script src="/static/js/app.js?v=20261128_ci1"></script>
   <script src="/static/js/nsp.js?v=20261128_preview_instructor"></script>
   <script src="/static/js/carbon-factors.js?v=20261128_cfp2"></script>
+  <script src="/static/js/carbon-inventory.js?v=20261128_ci1"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
   <script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script>
 </body>
