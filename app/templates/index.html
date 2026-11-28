@@ -546,13 +546,39 @@
             class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🗂️</span> 連動分析練習單(分類)</button>
           <button type="button" data-admin-subtab="worksheets" onclick="switchAdminSubTab('worksheets')"
             class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>📝</span> 連動分析練習單(評分)</button>
-          <button type="button" data-admin-subtab="matching" onclick="switchAdminSubTab('matching')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2"><span>🏆</span> SDGs配對遊戲</button>
-          <button type="button" data-admin-subtab="gamesettings" onclick="switchAdminSubTab('gamesettings')"
-            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎮</span> SDGs地球保衛戰</button>
+          <button type="button" data-admin-subtab="carbon_factors" onclick="switchAdminSubTab('carbon_factors')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🌿</span> 碳足跡盤查表(係數)</button>
+          <button type="button" data-admin-subtab="carbon_scores" onclick="switchAdminSubTab('carbon_scores')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🌿</span> 碳足跡盤查表(評分)</button>
           <button type="button" data-admin-subtab="nsp_courses" onclick="switchAdminSubTab('nsp_courses')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📚 課程管理</button>
           <button type="button" data-admin-subtab="nsp_categories" onclick="switchAdminSubTab('nsp_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">🗂️ 課程分類管理</button>
           <button type="button" data-admin-subtab="nsp_material_categories" onclick="switchAdminSubTab('nsp_material_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📄 課程教材分類管理</button>
           <button type="button" data-admin-subtab="nsp_instructors" onclick="switchAdminSubTab('nsp_instructors')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">👤 課程講師管理</button>
+          <button type="button" data-admin-subtab="matching" onclick="switchAdminSubTab('matching')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2"><span>🏆</span> SDGs配對遊戲</button>
+          <button type="button" data-admin-subtab="gamesettings" onclick="switchAdminSubTab('gamesettings')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎮</span> SDGs地球保衛戰</button>
+        </div>
+      </div>
+
+      <!-- 碳足跡盤查表(係數) -->
+      <div id="adminSubPane_carbon_factors" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🌿</span> 碳足跡盤查表(係數)</h3>
+        <p class="text-xs text-slate-500 mt-1">維護活動碳足跡盤查使用的排放係數。</p>
+        <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
+          <div class="text-4xl mb-2">🚧</div>
+          <p class="font-bold text-slate-600">功能建置中</p>
+          <p class="text-xs mt-1">此管理功能將於後續版本開放。</p>
+        </div>
+      </div>
+
+      <!-- 碳足跡盤查表(評分) -->
+      <div id="adminSubPane_carbon_scores" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🌿</span> 碳足跡盤查表(評分)</h3>
+        <p class="text-xs text-slate-500 mt-1">檢視與評分學員提交的碳足跡盤查表。</p>
+        <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
+          <div class="text-4xl mb-2">🚧</div>
+          <p class="font-bold text-slate-600">功能建置中</p>
+          <p class="text-xs mt-1">此管理功能將於後續版本開放。</p>
         </div>
       </div>
 
