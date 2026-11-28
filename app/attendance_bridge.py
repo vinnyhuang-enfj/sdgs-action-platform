@@ -46,7 +46,7 @@ def proxy_course_request(request, path, body, token):
         if path == "admin":
             html = html.replace("location.reload()", "location.replace('/attendance-admin/admin')")
         # 系統檢視員：載入唯讀介面保護（非檢視員不受影響）
-        html = html.replace("</body>", '<script src="/static/js/viewer-guard.js?v=20261128_viewer4"></script></body>', 1)
+        html = html.replace("</body>", '<script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script></body>', 1)
         content = html.encode("utf-8")
     return Response(content, status_code=upstream.status_code, headers=headers)
 

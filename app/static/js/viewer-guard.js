@@ -91,7 +91,8 @@
   var LOCK_FIELDS = "#adminGameSettingsForm input, #adminGameSettingsForm select, input[id^='setting-'], " +
     "#edit-target-active, #gradeScoreInput, #gradeCommentInput, #academicYearForm input, #academicYearForm select, " +
     "#masterStaffCb, #masterStudentCb, #topicEditor input, #topicEditor select, #categoryEditor input, " +
-    "#categoryEditor select, #categoryEditor textarea";
+    "#categoryEditor select, #categoryEditor textarea, #importStaffTextarea, #importFileInput, #importStaffFileInput, " +
+    "#categoryImportFile, #courseExcelInput, #excelUploadInput";
 
   function scan(root) {
     if (!isViewer()) return;
@@ -102,13 +103,24 @@
       if ("readOnly" in fields[f]) fields[f].readOnly = true;
     }
     var nodes = (root || document).querySelectorAll(
-      "button, a[onclick], a[download], a[href*='export'], a[href*='sample'], a[href$='.xlsx'], a[href$='.csv'], a[href$='.docx'], " +
+      "button, label, a[onclick], a[download], a[href*='export'], a[href*='sample'], a[href$='.xlsx'], a[href$='.csv'], a[href$='.docx'], " +
       "label[for], [role=button], input[type=submit], input[type=button], input[type=file], .staff-cb, .student-cb, input[type=checkbox][onchange]"
     );
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.closest(EXEMPT_CONTAINERS)) continue;
-      if (el.type === "file" || (el.type === "checkbox")) { lock(el); continue; }
+      if (el.type === "file") {
+        lock(el);
+        // 包住檔案欄位的「匯入 Excel」標籤按鈕，以及指向該欄位的標籤，一併反灰
+        var wrap = el.closest("label");
+        if (wrap) lock(wrap);
+        if (el.id) {
+          var targets = document.querySelectorAll('label[for="' + el.id + '"]');
+          for (var t = 0; t < targets.length; t++) lock(targets[t]);
+        }
+        continue;
+      }
+      if (el.type === "checkbox") { lock(el); continue; }
       var text = labelOf(el).replace(/^[^\u4e00-\u9fffA-Za-z0-9＋+]+/, "");
       if (FORCE_LOCK.test(text) || (WRITE_WORDS.test(text) && !SAFE_WORDS.test(text))) lock(el);
     }
