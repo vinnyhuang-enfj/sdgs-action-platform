@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap');
 
 :root {
-  --layout-max: 1280px;
+  --layout-max: 1840px;
   --layout-pad: 24px;
   --ui-version: 20261019;
   --ds-warning: #d97706;
