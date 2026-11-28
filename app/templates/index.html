@@ -560,14 +560,50 @@
         </div>
       </div>
 
-      <!-- 碳足跡盤查表(係數) -->
+      <!-- 碳足跡盤查表(係數)：環境部 CFP_P_02 碳足跡排放係數 -->
       <div id="adminSubPane_carbon_factors" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🌿</span> 碳足跡盤查表(係數)</h3>
-        <p class="text-xs text-slate-500 mt-1">維護活動碳足跡盤查使用的排放係數。</p>
-        <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-          <div class="text-4xl mb-2">🚧</div>
-          <p class="font-bold text-slate-600">功能建置中</p>
-          <p class="text-xs mt-1">此管理功能將於後續版本開放。</p>
+        <p class="text-xs text-slate-500 mt-1">維護活動碳足跡盤查使用的排放係數。資料來源：<a href="https://data.moenv.gov.tw/dataset/detail/CFP_P_02" target="_blank" rel="noopener" class="text-emerald-700 underline">環境部環境資料開放平臺「碳足跡排放係數」</a></p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+          <button type="button" id="carbonFactorSyncBtn" onclick="CarbonFactors.sync()"
+            class="px-5 py-2.5 rounded-xl border-2 border-slate-700 bg-white text-slate-800 text-sm font-extrabold hover:bg-slate-50 transition-all cursor-pointer">批次下載</button>
+          <div class="text-sm text-slate-700">更新日期：<strong id="carbonFactorUpdatedAt" class="font-mono">尚未下載</strong></div>
+          <div id="carbonFactorStatus" class="text-xs text-slate-500" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="mt-5 rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <form id="carbonFactorFilters" class="flex flex-wrap items-end gap-x-5 gap-y-3" onsubmit="event.preventDefault(); CarbonFactors.search(1);">
+            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">範疇三類別（ISO 14064-1）：
+              <select id="carbonFactorIso" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"><option value="">全部</option></select></label>
+            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">範疇三類別（GHG Protocol）：
+              <select id="carbonFactorGhg" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"><option value="">全部</option></select></label>
+            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">關鍵字：
+              <input id="carbonFactorKeyword" type="search" placeholder="係數名稱、宣告單位、公告單位" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"></label>
+            <div class="flex gap-2 ml-auto">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 cursor-pointer">查詢</button>
+              <button type="button" onclick="CarbonFactors.reset()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 cursor-pointer">回上一頁</button>
+            </div>
+          </form>
+
+          <p class="mt-4 text-sm font-bold text-slate-700">目前碳係數累計數量：<span id="carbonFactorCount">0</span>項</p>
+          <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="px-3 py-2.5 text-left">碳係數名稱</th>
+                  <th class="px-3 py-2.5 text-center">公告單位</th>
+                  <th class="px-3 py-2.5 text-center">數值（kgCO₂e）</th>
+                  <th class="px-3 py-2.5 text-center">宣告單位</th>
+                  <th class="px-3 py-2.5 text-center">公告年份</th>
+                </tr>
+              </thead>
+              <tbody id="carbonFactorRows">
+                <tr><td colspan="5" class="px-3 py-10 text-center text-slate-400">尚無資料，請按「批次下載」從環境部取得最新係數。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="carbonFactorPager" class="mt-3 flex items-center justify-between text-xs text-slate-600"></div>
         </div>
       </div>
 
@@ -1378,8 +1414,9 @@
 
   <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
-  <script src="/static/js/app.js?v=20261117_login_resilience"></script>
+  <script src="/static/js/app.js?v=20261128_cfp"></script>
   <script src="/static/js/nsp.js?v=20261128_preview_instructor"></script>
+  <script src="/static/js/carbon-factors.js?v=20261128_cfp"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
   <script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script>
 </body>

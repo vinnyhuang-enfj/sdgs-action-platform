@@ -1917,6 +1917,7 @@ window.switchAdminSubTab = function(subTab) {
   }
   if (subTab === "categories") loadAdminCategories();
   if (subTab.startsWith("nsp_")) window.NSP?.admin(subTab);
+  if (subTab === "carbon_factors") window.CarbonFactors?.load();
 };
 
 async function loadAttendanceAdmin() {
