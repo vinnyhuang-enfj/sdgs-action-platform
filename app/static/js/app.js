@@ -128,9 +128,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (resumeCourseSignIn()) return;
   if (adminEntry) {
     handleAdminAccess();
-    if (initialTab === "admin" && state.user && ["admin", "teacher"].includes(state.user.role)) switchAdminSubTab("dashboard");
-    if (initialTab === "admin-matching" && state.user && ["admin", "teacher"].includes(state.user.role)) switchAdminSubTab("matching");
-    if (initialTab === "admin-attendance" && state.user && ["admin", "teacher"].includes(state.user.role)) switchAdminSubTab("attendance");
+    if (initialTab === "admin" && state.user && ["admin", "teacher", "viewer"].includes(state.user.role)) switchAdminSubTab("dashboard");
+    if (initialTab === "admin-matching" && state.user && ["admin", "teacher", "viewer"].includes(state.user.role)) switchAdminSubTab("matching");
+    if (initialTab === "admin-attendance" && state.user && ["admin", "teacher", "viewer"].includes(state.user.role)) switchAdminSubTab("attendance");
   }
 
 });
@@ -190,7 +190,7 @@ function initUIEvents() {
 
 function handleAdminAccess() {
   showLoginModal(false);
-  if (state.user && ['admin', 'teacher'].includes(state.user.role)) {
+  if (state.user && ['admin', 'teacher', 'viewer'].includes(state.user.role)) {
     switchTab("admin");
   } else {
     const modal = document.getElementById("adminLoginModal");
@@ -383,7 +383,7 @@ async function handleAdminLogin(e) {
 
   try {
     const {res, data} = await requestLogin({ account, password, account_type: "staff" });
-    if (!res.ok || !['admin', 'teacher'].includes(data.user?.role)) {
+    if (!res.ok || !['admin', 'teacher', 'viewer'].includes(data.user?.role)) {
       errEl.textContent = data.detail || "管理員驗證失敗，需要管理權限";
       errEl.classList.remove("hidden");
       return;
@@ -463,7 +463,7 @@ function updateUserUI() {
   if (state.user) {
     if (userNameEl) userNameEl.textContent = state.user.name;
     if (userRoleEl) {
-      userRoleEl.textContent = state.user.role === 'admin' ? '系統管理員' : (state.user.role === 'teacher' ? '授課講師/助教' : '學員');
+      userRoleEl.textContent = state.user.role === 'admin' ? '系統管理員' : (state.user.role === 'viewer' ? '系統檢視員' : (state.user.role === 'teacher' ? '授課講師/助教' : '學員'));
       userRoleEl.className = state.user.role === 'admin' 
         ? "text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold"
         : "text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold";
@@ -1872,7 +1872,7 @@ function renderLeaderboardTable(list, myBest) {
     if (rank === 3) badge = '<span class="text-xl">🥉</span>';
 
     const tr = document.createElement("tr");
-    tr.className = `border-b border-slate-100 hover:bg-slate-50 transition-colors ${state.user && item.user_id === state.user.id && item.account_type === (state.user.account_type || (['admin', 'teacher'].includes(state.user.role) ? 'staff' : 'student')) ? 'bg-emerald-50/60 font-semibold' : ''}`;
+    tr.className = `border-b border-slate-100 hover:bg-slate-50 transition-colors ${state.user && item.user_id === state.user.id && item.account_type === (state.user.account_type || (['admin', 'teacher', 'viewer'].includes(state.user.role) ? 'staff' : 'student')) ? 'bg-emerald-50/60 font-semibold' : ''}`;
     tr.innerHTML = `
       <td class="p-3 text-center">${badge}</td>
       <td class="p-3 font-bold text-slate-800">${item.user_name}</td>
@@ -1920,7 +1920,7 @@ window.switchAdminSubTab = function(subTab) {
 };
 
 async function loadAttendanceAdmin() {
-  if (!state.token || !["admin", "teacher"].includes(state.user?.role)) return;
+  if (!state.token || !["admin", "teacher", "viewer"].includes(state.user?.role)) return;
   const token = state.token;
   const status = document.getElementById("attendanceAdminStatus");
   const retry = document.getElementById("attendanceAdminRetry");
@@ -1949,7 +1949,7 @@ async function loadAttendanceAdmin() {
 }
 
 async function loadAdminDashboard() {
-  if (!state.token || !state.user || !["admin", "teacher"].includes(state.user.role)) return;
+  if (!state.token || !state.user || !["admin", "teacher", "viewer"].includes(state.user.role)) return;
 
   try {
     const resStats = await fetch(`${API_BASE}/admin/stats`, {
@@ -2274,6 +2274,8 @@ async function loadAdminStaff(search = "") {
         const isPrimaryRootAdmin = (s.email === "admin");
         const roleBadge = s.role === "admin"
           ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">🛡️ 系統管理員</span>'
+          : s.role === "viewer"
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px]">👁️ 系統檢視員</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">👩‍🏫 授課講師</span>';
 
         const tr = document.createElement("tr");
@@ -2346,7 +2348,7 @@ window.saveNewStaff = async function() {
   const phone = document.getElementById("addStaffPhone").value.trim();
   const unit_code = document.getElementById("addStaffUnitCode").value.trim();
   const unit_name = document.getElementById("addStaffUnitName").value.trim();
-  const role = "admin";
+  const role = document.getElementById("addStaffRole")?.value || "admin";
   const password = phone;
 
   if (!name || !email || !phone || !unit_code || !unit_name) {
@@ -2590,7 +2592,7 @@ window.closeStudentAttendance = function(backfill = false) {
 
 window.openStudentAttendance = async function(id, backfill = false) {
   const prefix = backfill ? "studentBackfill" : "studentAttendance";
-  if (!state.token || !["admin", "teacher"].includes(state.user?.role)) return;
+  if (!state.token || !["admin", "teacher", "viewer"].includes(state.user?.role)) return;
   const requestId = ++studentAttendanceRequest;
   const token = state.token;
   const frame = document.getElementById(prefix + "Frame");
@@ -2729,9 +2731,9 @@ window.openEditStudentModal = function(id, name, email, email_backup, phone, uni
   const roleSel = document.getElementById("editStudentRole");
   if (roleSel) {
     roleSel.innerHTML = accountType === "staff"
-      ? '<option value="admin">系統管理員</option>'
+      ? '<option value="admin">系統管理員</option><option value="viewer">系統檢視員（僅能檢視）</option>'
       : '<option value="student">學員</option>';
-    roleSel.value = isStaff ? "admin" : "student";
+    roleSel.value = isStaff ? (role === "viewer" ? "viewer" : "admin") : "student";
     roleSel.disabled = accountType === "student" || email === "admin";
   }
 };

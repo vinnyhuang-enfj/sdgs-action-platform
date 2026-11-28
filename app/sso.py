@@ -76,7 +76,7 @@ def install_sso(app, require_user):
 
     @app.get("/api/auth/sso/roster")
     def roster(include_profile: bool = False, user=Depends(require_user)):
-        if user["role"] not in ("admin", "teacher"):
+        if user["role"] not in ("admin", "teacher", "viewer"):
             raise HTTPException(403, "需要管理權限")
         with get_accounts_db() as connection:
             cursor = connection.cursor()

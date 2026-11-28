@@ -15,8 +15,13 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return hmac.compare_digest(hash_password(plain_password), hashed_password)
 
+# 系統檢視員 (viewer) 為管理帳號，但後台只能檢視，不能新增、修改或刪除。
+STAFF_ROLES = ("admin", "teacher", "viewer")
+VIEWER_ROLE = "viewer"
+
+
 def get_account_type(user_data: dict) -> str:
-    return "staff" if user_data.get("role") in ("admin", "teacher") else "student"
+    return "staff" if user_data.get("role") in STAFF_ROLES else "student"
 
 def create_access_token(user_data: dict, expires_in: int = 86400 * 7) -> str:
     payload = {

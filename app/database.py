@@ -356,7 +356,7 @@ def init_db():
                 unit_code TEXT DEFAULT '',
                 unit_name TEXT DEFAULT '佛光永續學院',
                 password_hash TEXT NOT NULL,
-                role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'teacher')),
+                role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'teacher', 'viewer')),
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             );""",
             """CREATE TABLE IF NOT EXISTS sdgs_goals (

@@ -45,6 +45,8 @@ def proxy_course_request(request, path, body, token):
                       lambda match: match[1] + PREFIX + match[2], html)
         if path == "admin":
             html = html.replace("location.reload()", "location.replace('/attendance-admin/admin')")
+        # 系統檢視員：載入唯讀介面保護（非檢視員不受影響）
+        html = html.replace("</body>", '<script src="/static/js/viewer-guard.js?v=20261128_viewer"></script></body>', 1)
         content = html.encode("utf-8")
     return Response(content, status_code=upstream.status_code, headers=headers)
 
@@ -93,7 +95,7 @@ def install_attendance_admin(app, require_admin, get_current_user):
                 return HTMLResponse('<p>登入已失效，請重新登入系統。</p><script>parent.postMessage({type:"attendance-admin-expired"},location.origin)</script>',
                                     status_code=401, headers={"Cache-Control": "no-store"})
             raise HTTPException(401, "請先登入系統")
-        if user.get("role") not in {"admin", "teacher"}:
+        if user.get("role") not in {"admin", "teacher", "viewer"}:
             raise HTTPException(403, "需要管理員或講師權限")
         if request.method != "GET" and request.headers.get("origin") != str(request.base_url).rstrip("/"):
             raise HTTPException(403, "不允許跨網站修改課程資料")

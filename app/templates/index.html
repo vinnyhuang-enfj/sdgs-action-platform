@@ -1204,6 +1204,7 @@
           <option value="student">🎓 學員 (student)</option>
           <option value="teacher">👩‍🏫 授課講師／助教 (teacher)</option>
           <option value="admin">🛡️ 系統管理員 (admin)</option>
+          <option value="viewer">👁️ 系統檢視員 (viewer)</option>
         </select>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -1279,6 +1280,7 @@
         <label for="addStaffRole" class="block text-[11px] font-bold text-slate-700 mb-0.5">權限角色<span class="required-marker" aria-hidden="true"> *</span></label>
         <select id="addStaffRole" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white">
           <option value="admin">系統管理員</option>
+          <option value="viewer">系統檢視員（僅能檢視）</option>
         </select>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -1353,5 +1355,6 @@
   <script src="/static/js/app.js?v=20261117_login_resilience"></script>
   <script src="/static/js/nsp.js?v=20261123_search_reset"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
+  <script src="/static/js/viewer-guard.js?v=20261128_viewer"></script>
 </body>
 </html>

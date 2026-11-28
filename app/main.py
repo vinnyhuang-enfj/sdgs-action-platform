@@ -21,7 +21,7 @@ from app.activity_details import ActivityDetails, activity_text
 
 from app.database_http import DatabaseUnavailable, deadline
 from app.database import get_db, init_db, get_game_settings, set_game_settings, DEFAULT_GAME_SETTINGS
-from app.auth import hash_password, verify_password, create_access_token, decode_access_token, get_account_type
+from app.auth import hash_password, verify_password, create_access_token, decode_access_token, get_account_type, STAFF_ROLES, VIEWER_ROLE
 from app.docx_exporter import create_worksheet_docx, create_worksheet_doc
 from app.mailer import send_grade_notification
 from app.sdgs_check import ensure_sdgs_seeded, ensure_users_seeded
@@ -174,7 +174,7 @@ def require_user(current_user: Optional[dict] = Depends(get_current_user)) -> di
     return current_user
 
 def require_admin(current_user: dict = Depends(require_user)) -> dict:
-    if current_user.get("role") not in ["admin", "teacher"]:
+    if current_user.get("role") not in STAFF_ROLES:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="權限不足，需要管理員權限")
     return current_user
 
@@ -449,7 +449,7 @@ def list_worksheets(
 ):
     with get_db() as conn:
         cursor = conn.cursor()
-        is_staff = user.get("role") in ["admin", "teacher"]
+        is_staff = user.get("role") in STAFF_ROLES
         
         query = "SELECT * FROM worksheets WHERE 1=1"
         params = []
@@ -496,7 +496,7 @@ def get_worksheet(worksheet_id: int, user: dict = Depends(require_user)):
             raise HTTPException(status_code=404, detail="找不到該練習單")
         
         w = enrich_worksheets([dict(row)], "user_email")[0]
-        if user.get("role") not in ["admin", "teacher"] and (w["user_id"] != user["user_id"] or w["account_type"] != get_account_type(user)):
+        if user.get("role") not in STAFF_ROLES and (w["user_id"] != user["user_id"] or w["account_type"] != get_account_type(user)):
             raise HTTPException(status_code=403, detail="無權存取他人練習單")
             
         for field in ["radial_data", "tradeoff_data", "causal_data", "self_checks", "commitment", "activity_details"]:
@@ -521,7 +521,7 @@ def export_worksheet_docx(worksheet_id: int, user: dict = Depends(require_user),
             raise HTTPException(status_code=404, detail="找不到該練習單")
         
         w = enrich_worksheets([dict(row)], "user_email")[0]
-        if user.get("role") not in ["admin", "teacher"] and (w["user_id"] != user["user_id"] or w["account_type"] != get_account_type(user)):
+        if user.get("role") not in STAFF_ROLES and (w["user_id"] != user["user_id"] or w["account_type"] != get_account_type(user)):
             raise HTTPException(status_code=403, detail="無權存取他人練習單")
             
         for field in ["radial_data", "tradeoff_data", "causal_data", "self_checks", "commitment", "activity_details"]:
@@ -588,7 +588,7 @@ def update_worksheet(worksheet_id: int, data: WorksheetSchema, user: dict = Depe
         if not row:
             raise HTTPException(status_code=404, detail="找不到該練習單")
         
-        if user.get("role") not in ["admin", "teacher"] and (row["user_id"] != user["user_id"] or row["account_type"] != get_account_type(user)):
+        if user.get("role") not in STAFF_ROLES and (row["user_id"] != user["user_id"] or row["account_type"] != get_account_type(user)):
             raise HTTPException(status_code=403, detail="無權限修改他人練習單")
 
         validate_worksheet_submission(data)
@@ -632,7 +632,7 @@ def delete_worksheet(worksheet_id: int, user: dict = Depends(require_user)):
         if not row:
             raise HTTPException(status_code=404, detail="找不到該練習單")
         
-        if user.get("role") not in ["admin", "teacher"] and (row["user_id"] != user["user_id"] or row["account_type"] != get_account_type(user)):
+        if user.get("role") not in STAFF_ROLES and (row["user_id"] != user["user_id"] or row["account_type"] != get_account_type(user)):
             raise HTTPException(status_code=403, detail="無權限刪除他人練習單")
             
         cursor.execute("DELETE FROM worksheets WHERE id = ?", (worksheet_id,))
@@ -925,7 +925,7 @@ def get_admin_staff(
     with get_accounts_db() as conn:
         ensure_users_seeded(conn)
         cursor = conn.cursor()
-        query = "SELECT id, name, email, email_backup, phone, unit_code, unit_name, role, created_at FROM admin WHERE role IN ('admin', 'teacher')"
+        query = "SELECT id, name, email, email_backup, phone, unit_code, unit_name, role, created_at FROM admin WHERE role IN ('admin', 'teacher', 'viewer')"
         params = []
         if search:
             s = f"%{search.strip()}%"
@@ -963,7 +963,7 @@ class StaffSaveSchema(StudentSaveSchema):
         self.unit_name = self.unit_name.strip()
         return self
 
-    role: Literal["admin", "teacher"] = "admin"
+    role: Literal["admin", "teacher", "viewer"] = "admin"
 
 
 def save_account(req, table, account_id=None):
@@ -1072,11 +1072,11 @@ def import_accounts(req, table):
     if not req.students:
         raise HTTPException(status_code=400, detail="匯入名單為空")
     staff = table == "admin"
-    allowed = ("admin", "teacher") if staff else ("student",)
+    allowed = STAFF_ROLES if staff else ("student",)
     params = []
     for row in req.students:
         role = row.get("role", "admin" if staff else "student").strip()
-        role = {"系統管理員": "admin", "授課講師/助教": "teacher"}.get(role, role)
+        role = {"系統管理員": "admin", "授課講師/助教": "teacher", "系統檢視員": "viewer"}.get(role, role)
         if role not in allowed:
             raise HTTPException(status_code=400, detail="管理帳號與學員名單必須分開匯入，請確認角色與匯入區域")
         name, email = row.get("name", "").strip(), row.get("email", "").strip()
@@ -1149,7 +1149,7 @@ def import_staff_xlsx(file: UploadFile = File(...), user: dict = Depends(require
 @app.get("/api/admin/staff/export-xlsx")
 def export_staff_xlsx(user: dict = Depends(require_admin)):
     with get_accounts_db() as conn:
-        rows = conn.cursor().execute("SELECT name,email,email_backup,phone,unit_code,unit_name,role FROM admin WHERE role IN ('admin','teacher') ORDER BY id ASC").fetchall()
+        rows = conn.cursor().execute("SELECT name,email,email_backup,phone,unit_code,unit_name,role FROM admin WHERE role IN ('admin','teacher','viewer') ORDER BY id ASC").fetchall()
     timestamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d%H%M%S")
     filename = quote(f"管理員_{timestamp}.xlsx")
     return StreamingResponse(export_roster([dict(row) for row in rows], staff=True),
@@ -1186,7 +1186,7 @@ def export_staff_csv(user: dict = Depends(require_admin)):
         cursor.execute("""
         SELECT name, email, email_backup, phone, unit_code, unit_name, role 
         FROM admin
-        WHERE role IN ('admin', 'teacher')
+        WHERE role IN ('admin', 'teacher', 'viewer')
         ORDER BY id ASC
         """)
         rows = cursor.fetchall()
@@ -1290,6 +1290,32 @@ def export_all_worksheets_csv(user: dict = Depends(require_admin)):
         )
 
 install_sso(app, require_user)
+
+# --- 系統檢視員：唯讀保護（伺服器端強制） -------------------------------------
+READ_ONLY_METHODS = {"GET", "HEAD", "OPTIONS"}
+VIEWER_WRITE_EXEMPT = ("/api/auth/",)  # 登入、登出、單一登入與切換學年度
+
+
+async def viewer_read_only(request: Request, call_next):
+    path = request.url.path
+    if request.method not in READ_ONLY_METHODS and not path.startswith(VIEWER_WRITE_EXEMPT):
+        authorization = request.headers.get("authorization")
+        query_token = request.query_params.get("token")
+        if not authorization and not query_token and path.startswith("/attendance-admin/"):
+            cookie = request.cookies.get("attendance_admin_session")
+            authorization = "Bearer " + cookie if cookie else None
+        if authorization or query_token:
+            user = await run_in_threadpool(get_current_user, authorization=authorization,
+                                           token=None if authorization else query_token)
+            if user and user.get("role") == VIEWER_ROLE:
+                return JSONResponse(status_code=403, headers={"Cache-Control": "no-store"}, content={
+                    "detail": "系統檢視員僅能檢視資料，無法新增、修改、刪除或編輯",
+                    "code": "VIEWER_READ_ONLY"})
+    return await call_next(request)
+
+
+app.middleware("http")(viewer_read_only)
+
 
 # Keep the request budget and error handling outside academic-year middleware.
 app.middleware("http")(database_request_context)
