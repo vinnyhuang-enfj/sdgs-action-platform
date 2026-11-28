@@ -208,6 +208,12 @@ def laba_calculator_page():
     return html
 
 
+@app.get("/tools/forest", response_class=HTMLResponse)
+def forest_observer_page():
+    with open(os.path.join(STATIC_DIR, "tools", "forest", "index.html"), encoding="utf-8") as source:
+        return source.read()
+
+
 @app.get("/api/center-actions")
 def get_center_actions():
     return list_actions()
