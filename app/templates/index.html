@@ -574,10 +574,10 @@
 
         <div class="mt-5 rounded-2xl border border-slate-200 p-4 sm:p-5">
           <form id="carbonFactorFilters" class="flex flex-wrap items-end gap-x-5 gap-y-3" onsubmit="event.preventDefault(); CarbonFactors.search(1);">
-            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">範疇三類別（ISO 14064-1）：
-              <select id="carbonFactorIso" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"><option value="">全部</option></select></label>
-            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">範疇三類別（GHG Protocol）：
-              <select id="carbonFactorGhg" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"><option value="">全部</option></select></label>
+            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">四大類別：
+              <select id="carbonFactorGroup" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]" onchange="CarbonFactors.groupChanged()"><option value="">請選擇</option></select></label>
+            <label class="text-xs font-bold text-slate-600 flex items-center gap-2">大類別：
+              <select id="carbonFactorCategory" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"><option value="">請選擇</option></select></label>
             <label class="text-xs font-bold text-slate-600 flex items-center gap-2">關鍵字：
               <input id="carbonFactorKeyword" type="search" placeholder="係數名稱、宣告單位、公告單位" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[11rem]"></label>
             <div class="flex gap-2 ml-auto">
@@ -1416,7 +1416,7 @@
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
   <script src="/static/js/app.js?v=20261128_cfp"></script>
   <script src="/static/js/nsp.js?v=20261128_preview_instructor"></script>
-  <script src="/static/js/carbon-factors.js?v=20261128_cfp"></script>
+  <script src="/static/js/carbon-factors.js?v=20261128_cfp2"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
   <script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script>
 </body>

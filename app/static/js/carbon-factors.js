@@ -9,6 +9,7 @@
   const PAGE_SIZE = 50;
   let current = { page: 1, total: 0 };
   let history = [];
+  let tree = [];  // 四大類別 → 大類別（來自後端，依環境部碳足跡資訊網分類清單）
 
   async function api(path, method = "GET") {
     const token = state.token;
@@ -38,19 +39,36 @@
     el.className = "text-xs " + (tone === "error" ? "text-rose-600 font-bold" : tone === "ok" ? "text-emerald-700 font-bold" : "text-slate-500");
   }
 
-  function fillSelect(el, values) {
+  const option = (value, label, count) =>
+    `<option value="${esc(value)}">${esc(label)}${count ? `（${count}）` : ""}</option>`;
+
+  function renderGroups() {
+    const el = $("carbonFactorGroup");
     const selected = el.value;
-    el.innerHTML = '<option value="">全部</option>' + values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-    if (values.includes(selected)) el.value = selected;
+    el.innerHTML = '<option value="">請選擇</option>' + tree.map((g) => option(g.name, g.name, g.count)).join("");
+    el.value = tree.some((g) => g.name === selected) ? selected : "";
+  }
+
+  function renderCategories(selected = "") {
+    const el = $("carbonFactorCategory");
+    const group = tree.find((g) => g.name === $("carbonFactorGroup").value);
+    el.innerHTML = '<option value="">請選擇</option>' +
+      (group ? group.categories.map((c) => option(c.name, c.name, c.count)).join("") : "");
+    el.disabled = !group;
+    el.value = group && group.categories.some((c) => c.name === selected) ? selected : "";
+  }
+
+  function groupChanged() {
+    renderCategories();
   }
 
   function filters() {
-    return { iso: $("carbonFactorIso").value, ghg: $("carbonFactorGhg").value, q: $("carbonFactorKeyword").value.trim() };
+    return { group: $("carbonFactorGroup").value, category: $("carbonFactorCategory").value, q: $("carbonFactorKeyword").value.trim() };
   }
 
   function applyFilters(f) {
-    $("carbonFactorIso").value = f.iso;
-    $("carbonFactorGhg").value = f.ghg;
+    $("carbonFactorGroup").value = f.group;
+    renderCategories(f.category);
     $("carbonFactorKeyword").value = f.q;
   }
 
@@ -66,6 +84,7 @@
         <td class="px-3 py-2.5">
           <button type="button" class="text-left text-blue-700 hover:underline font-semibold" onclick="CarbonFactors.toggle(${item.id})">${esc(item.name)}</button>
           <div id="carbonFactorDetail_${item.id}" class="hidden mt-1.5 text-xs text-slate-500 leading-relaxed">
+            分類：${esc(item.group_name || "-")} › ${esc(item.category_name || "-")}<br>
             範疇三類別（ISO 14064-1）：${esc(item.scope3_iso || "-")}<br>
             範疇三類別（GHG Protocol）：${esc(item.scope3_ghg || "-")}<br>
             原始數值：${esc(item.coe_text || "-")} kgCO₂e
@@ -93,12 +112,13 @@
   async function search(page = 1, keepHistory = false) {
     const f = filters();
     if (!keepHistory) history.push({ ...f });
-    const params = new URLSearchParams({ scope3_iso: f.iso, scope3_ghg: f.ghg, q: f.q, page, page_size: PAGE_SIZE });
+    const params = new URLSearchParams({ group: f.group, category: f.category, q: f.q, page, page_size: PAGE_SIZE });
     $("carbonFactorRows").innerHTML = '<tr><td colspan="5" class="px-3 py-10 text-center text-slate-400">讀取中…</td></tr>';
     try {
       const data = await api(`?${params}`);
-      fillSelect($("carbonFactorIso"), data.options.scope3_iso);
-      fillSelect($("carbonFactorGhg"), data.options.scope3_ghg);
+      tree = data.options || [];
+      renderGroups();
+      renderCategories(f.category);
       $("carbonFactorUpdatedAt").textContent = data.updated_at || "尚未下載";
       $("carbonFactorCount").textContent = data.all_total;
       renderRows(data);
@@ -135,7 +155,7 @@
   // 回上一頁：回到上一次的查詢條件；沒有更早的查詢時，回到全部係數
   function reset() {
     history.pop();
-    const previous = history.pop() || { iso: "", ghg: "", q: "" };
+    const previous = history.pop() || { group: "", category: "", q: "" };
     applyFilters(previous);
     search(1);
   }
@@ -144,5 +164,5 @@
     $(`carbonFactorDetail_${id}`)?.classList.toggle("hidden");
   }
 
-  window.CarbonFactors = { load: () => { history = []; search(1); }, search, sync, reset, toggle };
+  window.CarbonFactors = { load: () => { history = []; search(1); }, search, sync, reset, toggle, groupChanged };
 })();

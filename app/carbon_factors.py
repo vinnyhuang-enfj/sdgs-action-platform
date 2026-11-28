@@ -50,6 +50,8 @@ CREATE_SQL = (
         announcement_year INTEGER,
         scope3_iso TEXT,
         scope3_ghg TEXT,
+        group_name TEXT DEFAULT '其他',
+        category_name TEXT DEFAULT '其他',
         raw_json TEXT
     )""",
     "CREATE TABLE IF NOT EXISTS carbon_factor_meta (key TEXT PRIMARY KEY, value TEXT)",
@@ -103,6 +105,90 @@ def normalize_record(raw):
     }
 
 
+def with_category(record):
+    group, category = classify(record)
+    return {**record, "group_name": group, "category_name": category}
+
+
+# ----------------------------------------------------------------- 分類
+# 四大類別 → 大類別：依環境部碳足跡資訊網「碳足跡係數資料庫」
+# https://cfp.moenv.gov.tw/WebPage/WebSites/CoefficientDB.aspx 的分類清單。
+# 每個大類別附上判斷關鍵字（比對係數名稱與宣告單位），依清單順序比對，先符合者為準；
+# 若官方 API 回傳資料本身帶有分類欄位，優先採用。
+CATEGORY_TREE = {
+    "能源類": {
+        "能資源": ["電力", "電", "天然氣", "液化石油氣", "瓦斯", "汽油", "柴油", "燃料油", "重油", "煤油", "航空燃油",
+                   "煤", "焦炭", "蒸氣", "蒸汽", "自來水", "用水", "水"],
+    },
+    "材料類": {
+        "塑膠原料": ["樹脂", "聚乙烯", "聚丙烯", "聚苯乙烯", "聚氯乙烯", "PVC", "PET", "ABS", "PE", "PP", "PS",
+                     "PC", "尼龍", "工程塑膠", "塑膠粒", "塑膠原料"],
+        "塑膠製品": ["塑膠", "接著劑", "膠帶", "塑化劑", "添加劑", "保鮮膜", "塑膠袋"],
+        "橡膠原料": ["橡膠原料", "生膠", "合成橡膠", "天然橡膠", "丁苯", "丁二烯"],
+        "橡膠製品": ["橡膠", "輪胎", "手套"],
+        "金屬": ["不銹鋼", "不鏽鋼", "合金鋼", "碳鋼", "鋼", "鐵", "鋁", "銅", "鋅", "鎳", "錫", "鉛", "金屬"],
+        "化學品或氣體等": ["界面活性劑", "化合物", "氣體", "氧氣", "氮氣", "氫氣", "二氧化碳", "酸", "鹼", "溶劑",
+                           "化學", "甲醇", "乙醇", "苯", "氨"],
+        "紙": ["紙", "紙漿", "紙箱", "紙容器", "衛生紙", "面紙", "紙巾", "影印紙"],
+        "纖維": ["纖維", "紗", "棉", "聚酯", "布", "紡織"],
+        "玻璃": ["玻璃"],
+        "建材": ["水泥", "混凝土", "砂", "石料", "礦石", "磚", "瓷磚", "窯業", "板材", "管材", "石膏", "建材"],
+        "化學肥料 ＆ 農藥": ["肥料", "農藥", "尿素", "硫酸銨", "殺蟲", "除草"],
+        "染顏料": ["油墨", "染料", "顏料"],
+        "塗料": ["塗料", "油漆", "水泥漆", "漆"],
+        "電機＆電子": ["晶圓", "電路板", "PCB", "被動元件", "主動元件", "連接器", "電線", "電纜", "組件", "裝置",
+                       "電子", "電機", "馬達", "半導體", "面板", "電池"],
+    },
+    "食品類": {
+        "穀豆類及其加工品": ["米", "麥", "麵", "穀", "豆", "玉米", "燕麥", "麵包", "饅頭", "豆腐", "豆漿", "雜糧"],
+        "蔬果類及其加工品": ["茶葉", "蔬", "菜", "果", "瓜", "菇", "筍", "蘿蔔", "番茄", "香蕉", "鳳梨", "芒果", "柑",
+                             "橘", "蘋果", "葡萄", "芭樂"],
+        "肉品及其加工品": ["肉", "豬", "牛", "雞", "鴨", "羊", "火腿", "香腸", "培根", "牛肉", "豬肉", "雞肉"],
+        "水產品及其加工品": ["魚", "蝦", "蟹", "貝", "蚵", "蛤", "花枝", "魷", "海鮮", "水產"],
+        "蛋品及其加工品": ["蛋", "雞蛋", "鴨蛋", "皮蛋", "鹹蛋"],
+        "醬油及調味品": ["醬油", "醬", "調味", "鹽", "糖", "醋", "味精"],
+        "食用油脂": ["食用油", "沙拉油", "橄欖油", "豬油", "油脂", "植物油"],
+        "乳品及其加工品": ["乳", "奶", "牛奶", "牛乳", "羊奶", "鮮乳", "起司", "優格", "優酪"],
+        "飲品": ["酒", "啤酒", "飲料", "飲品", "茶飲", "咖啡", "果汁", "汽水", "沖泡", "礦泉水", "包裝水"],
+    },
+    "服務類": {
+        "運輸服務": ["貨車運輸", "公路運輸", "海上運輸", "航空運輸", "軌道運輸", "運輸", "貨運", "貨車", "卡車", "汽車", "機車", "公車", "客運", "火車", "高鐵", "捷運", "軌道",
+                     "船", "海運", "航空", "飛機", "空運", "物流", "鐵路", "人公里", "延噸公里", "噸公里"],
+        "廢棄物回收處理服務": ["回收", "廢輪胎", "廢鉛蓄電池", "廢機動車輛", "廢照明", "廢乾電池", "廢容器",
+                               "廢電子", "爐石"],
+        "廢棄物處理服務": ["廢棄物", "焚化", "掩埋", "垃圾", "清運", "最終處置"],
+        "廢水處理服務": ["廢水", "污水", "汙水"],
+    },
+    "其他": {
+        "民生相關": ["清潔", "洗衣", "洗碗", "洗髮", "沐浴", "牙膏", "衛生", "盥洗", "家庭用品", "肥皂"],
+        "其他": [],
+    },
+}
+GROUP_OF = {category: group for group, categories in CATEGORY_TREE.items() for category in categories}
+CATEGORY_FIELD_HINTS = ("class", "category", "type", "類別", "分類")
+
+
+def classify(record):
+    """回傳（四大類別, 大類別）。"""
+    raw = record.get("raw") or {}
+    for key, value in raw.items():  # 官方資料若帶有分類欄位，優先採用
+        if isinstance(value, str) and any(h in str(key).lower() for h in CATEGORY_FIELD_HINTS):
+            text = value.strip()
+            if text in GROUP_OF:
+                return GROUP_OF[text], text
+    name = str(record.get("name", "")).upper()
+    best = None  # 以「最長的關鍵字」為準，避免「電」誤判「電子」、「水」誤判「水產品」
+    for order, (category, group, keyword) in enumerate(_KEYWORDS):
+        if keyword in name and (best is None or len(keyword) > best[0]):
+            best = (len(keyword), group, category)
+    return (best[1], best[2]) if best else ("其他", "其他")
+
+
+_KEYWORDS = [(category, group, keyword.upper())
+             for group, categories in CATEGORY_TREE.items()
+             for category, keywords in categories.items() for keyword in keywords]
+
+
 # ----------------------------------------------------------------- 抓取
 def api_key():
     key = os.environ.get("MOENV_API_KEY", "").strip()
@@ -151,7 +237,7 @@ def fetch_all(key=None, limit=PAGE_LIMIT, session=None):
         offset += limit
         if offset > 200000:
             raise CarbonFactorError("資料筆數異常，已停止抓取")
-    return [normalize_record(r) for r in rows if isinstance(r, dict)]
+    return [with_category(normalize_record(r)) for r in rows if isinstance(r, dict)]
 
 
 def now_taipei():
@@ -172,16 +258,22 @@ def run(conn, sql, params=()):
 def ensure_tables(conn):
     for sql in CREATE_SQL:
         run(conn, sql)
+    # 舊版資料表補上分類欄位
+    columns = {row[1] for row in run(conn, "PRAGMA table_info(carbon_factors)").fetchall()}
+    for column in ("group_name", "category_name"):
+        if column not in columns:
+            run(conn, f"ALTER TABLE carbon_factors ADD COLUMN {column} TEXT DEFAULT '其他'")
 
 
 def replace_all(conn, records, meta):
     """整批取代：同一筆交易內刪除舊資料並寫入新資料，失敗時保留舊資料。"""
     insert = ("INSERT INTO carbon_factors (name, coe, coe_text, unit, department_name, announcement_year, "
-              "scope3_iso, scope3_ghg, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+              "scope3_iso, scope3_ghg, group_name, category_name, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     statements = ["DELETE FROM carbon_factors"]
     for r in records:
         statements.append((insert, (r["name"], r["coe"], r["coe_text"], r["unit"], r["department_name"],
                                     r["announcement_year"], r["scope3_iso"], r["scope3_ghg"],
+                                    r.get("group_name", "其他"), r.get("category_name", "其他"),
                                     json.dumps(r["raw"], ensure_ascii=False))))
     for key, value in meta.items():
         statements.append(("INSERT OR REPLACE INTO carbon_factor_meta (key, value) VALUES (?, ?)",
@@ -205,17 +297,17 @@ def read_meta(conn):
 
 
 ITEM_FIELDS = ("id", "name", "coe", "coe_text", "unit", "department_name", "announcement_year",
-               "scope3_iso", "scope3_ghg")
+               "scope3_iso", "scope3_ghg", "group_name", "category_name")
 
 
-def query(conn, scope3_iso="", scope3_ghg="", keyword="", page=1, page_size=50):
+def query(conn, group="", category="", keyword="", page=1, page_size=50):
     where, params = [], []
-    if scope3_iso:
-        where.append("scope3_iso = ?")
-        params.append(scope3_iso)
-    if scope3_ghg:
-        where.append("scope3_ghg = ?")
-        params.append(scope3_ghg)
+    if group:
+        where.append("group_name = ?")
+        params.append(group)
+    if category:
+        where.append("category_name = ?")
+        params.append(category)
     if keyword:
         where.append("(name LIKE ? OR unit LIKE ? OR department_name LIKE ?)")
         params.extend([f"%{keyword}%"] * 3)
@@ -232,10 +324,12 @@ def query(conn, scope3_iso="", scope3_ghg="", keyword="", page=1, page_size=50):
 
 
 def options(conn):
-    def distinct(column):
-        return [r[0] for r in run(conn, f"SELECT DISTINCT {column} FROM carbon_factors "
-                                        f"WHERE {column} <> '' ORDER BY {column}").fetchall()]
-    return {"scope3_iso": distinct("scope3_iso"), "scope3_ghg": distinct("scope3_ghg")}
+    """四大類別 → 大類別 選單（依官方清單順序），附上各類別目前的筆數。"""
+    counts = {(r[0], r[1]): r[2] for r in run(conn,
+        "SELECT group_name, category_name, COUNT(*) FROM carbon_factors GROUP BY group_name, category_name").fetchall()}
+    return [{"name": group, "count": sum(counts.get((group, c), 0) for c in categories),
+             "categories": [{"name": c, "count": counts.get((group, c), 0)} for c in categories]}
+            for group, categories in CATEGORY_TREE.items()]
 
 
 # ----------------------------------------------------------------- FastAPI
@@ -264,12 +358,12 @@ def install_carbon_factors(app, require_admin, get_db):
         return {"message": f"批次下載完成，共 {meta['total']} 筆碳足跡排放係數。", **meta}
 
     @app.get("/api/admin/carbon-factors")
-    def carbon_factor_list(scope3_iso: str = "", scope3_ghg: str = "", q: str = "", page: int = 1,
+    def carbon_factor_list(group: str = "", category: str = "", q: str = "", page: int = 1,
                            page_size: int = 50, user: dict = Depends(require_admin)):
         with get_db(unscoped=True) as conn:
             ensure_tables(conn)
             meta = read_meta(conn)
-            result = query(conn, scope3_iso.strip(), scope3_ghg.strip(), q.strip(), page, page_size)
+            result = query(conn, group.strip(), category.strip(), q.strip(), page, page_size)
             result["options"] = options(conn)
             all_total = run(conn, "SELECT COUNT(*) FROM carbon_factors").fetchone()[0]
         result.update({"updated_at": meta.get("updated_at"), "all_total": all_total,

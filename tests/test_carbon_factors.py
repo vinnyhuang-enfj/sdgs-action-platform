@@ -16,8 +16,11 @@ from app.auth import create_access_token, hash_password
 from app.main import app
 
 
+NAMES = ["係數", "黃豆", "電力", "牛奶"]
+
+
 def fake_record(i, year=2025):
-    return {"name": f"係數{i}", "coe": f"{i}.5", "unit": "公斤(kg)", "departmentname": "環境部",
+    return {"name": f"{NAMES[i % 4]}{i}", "coe": f"{i}.5", "unit": "公斤(kg)", "departmentname": "環境部",
             "announcementyear": str(year), "Scpoe3_ISO": "類別1", "scpoe3_GHG": "Category 1"}
 
 
@@ -60,6 +63,18 @@ class CleaningTests(unittest.TestCase):
                                   "announcementYear": "2026", "unit": "公斤"})
         self.assertEqual((r["name"], r["coe"], r["scope3_iso"], r["scope3_ghg"], r["announcement_year"]),
                          ("黃豆", 4.24, "類別1", "Cat 1", 2026))
+
+
+class CategoryTests(unittest.TestCase):
+    def test_most_specific_keyword_wins(self):
+        cases = {"黃豆": "穀豆類及其加工品", "電力": "能資源", "電子元件": "電機＆電子", "自來水": "能資源",
+                 "冷凍魚(水產品)": "水產品及其加工品", "醬油": "醬油及調味品", "柴油": "能資源",
+                 "柴油貨車運輸": "運輸服務", "衛生紙": "紙", "印刷電路板PCB": "電機＆電子", "不知名品項": "其他"}
+        for name, category in cases.items():
+            self.assertEqual(cfp.classify({"name": name})[1], category, name)
+
+    def test_category_field_from_api_takes_priority(self):
+        self.assertEqual(cfp.classify({"name": "黃豆", "raw": {"classname": "飲品"}}), ("食品類", "飲品"))
 
 
 class FetchTests(unittest.TestCase):
@@ -132,10 +147,22 @@ class EndpointTests(unittest.TestCase):
         data = self.client.get("/api/admin/carbon-factors?page_size=50", headers=self.admin).json()
         self.assertEqual((data["all_total"], data["total"], len(data["items"])), (1188, 1188, 50))
         self.assertEqual(data["updated_at"], body["updated_at"])
-        self.assertEqual(data["options"]["scope3_iso"], ["類別1"])
-        found = self.client.get("/api/admin/carbon-factors?q=係數1187", headers=self.admin).json()
+        groups = [g["name"] for g in data["options"]]
+        self.assertEqual(groups, ["能源類", "材料類", "食品類", "服務類", "其他"])
+        food = next(g for g in data["options"] if g["name"] == "食品類")
+        self.assertIn("穀豆類及其加工品", [c["name"] for c in food["categories"]])
+        self.assertEqual(food["count"], 594)  # 黃豆 297 + 牛奶 297
+        beans = self.client.get("/api/admin/carbon-factors?group=食品類&category=穀豆類及其加工品",
+                                headers=self.admin).json()
+        self.assertEqual(beans["total"], 297)
+        self.assertTrue(all(i["name"].startswith("黃豆") for i in beans["items"]))
+        energy = self.client.get("/api/admin/carbon-factors?group=能源類", headers=self.admin).json()
+        self.assertEqual(energy["total"], 297)
+        found = self.client.get("/api/admin/carbon-factors?q=牛奶1187", headers=self.admin).json()
         self.assertEqual(found["total"], 1)
         self.assertEqual(found["items"][0]["coe"], 1187.5)
+        self.assertEqual((found["items"][0]["group_name"], found["items"][0]["category_name"]),
+                         ("食品類", "乳品及其加工品"))
 
     def test_resync_replaces_instead_of_duplicating(self):
         self.sync(total=1188)

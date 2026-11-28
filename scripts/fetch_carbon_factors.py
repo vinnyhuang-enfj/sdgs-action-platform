@@ -32,7 +32,7 @@ except ImportError:
 
 from app import carbon_factors as cfp  # noqa: E402
 
-HEADERS = [("name", "係數名稱"), ("coe", "碳足跡數值(kgCO2e)"), ("coe_text", "原始數值"), ("unit", "宣告單位"),
+HEADERS = [("group_name", "四大類別"), ("category_name", "大類別"), ("name", "係數名稱"), ("coe", "碳足跡數值(kgCO2e)"), ("coe_text", "原始數值"), ("unit", "宣告單位"),
            ("department_name", "公告單位"), ("announcement_year", "公告年份"),
            ("scope3_iso", "範疇三類別(ISO14064-1)"), ("scope3_ghg", "範疇三類別(GHG Protocol)")]
 
@@ -56,7 +56,7 @@ def write_xlsx(records, path):
     ws.append([label for _, label in HEADERS])
     for r in records:
         ws.append([r[key] for key, _ in HEADERS])
-    for column, width in zip("ABCDEFGH", (40, 18, 14, 12, 24, 10, 28, 28)):
+    for column, width in zip("ABCDEFGHIJ", (10, 20, 40, 18, 14, 12, 24, 10, 28, 28)):
         ws.column_dimensions[column].width = width
     ws.freeze_panes = "A2"
     wb.save(path)
