@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>佛光永續學院</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261020_required_markers">
+  <link rel="stylesheet" href="/static/css/design-system.css?v=20261024_restore_attendance">
+  <link rel="stylesheet" href="/static/css/nsp.css?v=20261101_completion_notice">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#065f46'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/css/responsive.css?v=20261027_rwd">
+</head>
+<body class="sdgs-shell bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+  <header class="platform-header" data-ui-version="20261019_ui1280">
+    <div class="platform-header-inner">
+      <button type="button" class="platform-brand" onclick="switchTab('home')" aria-label="回到系統首頁">
+        <img class="brand-globe brand-logo" src="/static/images/ipuregreen.png?v=20261028_earth" alt="地球" width="58" height="58">
+        <span><strong>佛光永續學院</strong><small>實踐永續 × 連動分析 × 行動改變 × 共創未來</small></span>
+      </button>
+      <div id="academicYearBadge" hidden class="text-sm font-bold text-emerald-800 whitespace-nowrap" aria-live="polite"></div>
+      <div class="platform-account">
+        <span class="account-avatar" aria-hidden="true">🌱</span>
+        <div><div id="currentUserName">未登入</div><div id="currentUserRole">訪客模式</div></div>
+        <button id="logoutBtn" class="ds-button ds-button-secondary">登入／切換帳號</button>
+      </div>
+    </div>
+    <nav class="platform-nav" aria-label="主要功能">
+      <div class="platform-nav-inner">
+        <button data-nav-tab="home" aria-current="page"><span aria-hidden="true">⌂</span>首頁</button>
+        <a href="https://sdgs-attendance-record-demo.vercel.app/dashboard" data-module="attendance"><span aria-hidden="true">📚</span>課程登錄</a>
+        <button data-nav-tab="nsp"><span aria-hidden="true">📚</span>NSP數位學習</button>
+        <a href="https://sdgs-matching-game-demo.vercel.app/" data-module="matching"><span aria-hidden="true">🏆</span>SDGs配對挑戰賽</a>
+        <button data-nav-tab="worksheet" data-module="analysis"><span aria-hidden="true">▤</span>連動分析練習單</button>
+        <button data-nav-tab="carbon" data-module="carbon"><span aria-hidden="true">🌿</span>活動碳足跡盤查表</button>
+        <button data-nav-tab="food" data-module="food"><span aria-hidden="true">🧰</span>智慧工具箱</button>
+        <button data-nav-tab="admin"><span aria-hidden="true">⚙</span>管理後台</button>
+      </div>
+    </nav>
+    <nav id="worksheetTools" class="platform-tools hidden" aria-label="延伸學習工具">
+      <button data-nav-tab="sdgs">17目標169細項速查表</button>
+      <button data-nav-tab="earth_defense">SDGs 地球保衛戰</button>
+      <button data-nav-tab="leaderboard">保衛英雄榜</button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="platform-main flex-1 w-full mx-auto" tabindex="-1">
+
+    <section id="tabPane_home" class="tab-pane home-page" aria-label="系統首頁">
+      <div class="home-welcome-row">
+        <div class="home-hero ds-card">
+          <img src="/static/images/hero.png?v=20261019_positions" alt="師生與永續地球、校園及綠色環境的主題插圖" width="2172" height="724" fetchpriority="high">
+          <div class="hero-copy"><span class="eyebrow">從理解，走向實踐</span><h2>歡迎使用<br>佛光永續學院</h2><p>從學習到行動，讓永續變成日常。</p><span class="hero-caption">專業學術研究 · 永續發展 · 數位科技 · 友善學習</span></div>
+        </div>
+        <aside class="home-note ds-card nsp-home-entry" aria-labelledby="nspHomeTitle">
+          <img class="nsp-home-art" src="/static/images/nsp-learning.png" alt="書本中生長的嫩芽，象徵永續學習" width="1254" height="1254">
+          <div class="nsp-home-copy"><h3 id="nspHomeTitle">NSP數位學習</h3><p>讓知識萌芽，讓永續成為日常。</p></div>
+          <button class="ds-button nsp-home-button" data-open-tab="nsp">進入學習中心 <span aria-hidden="true">→</span></button>
+        </aside>
+      </div>
+      <div class="module-section-heading"><h2>探索實踐模組</h2><p>讓每一次學習，都成為改變的起點。</p></div>
+      <div class="module-grid">
+        <article class="module-card ds-card" data-module="matching"><div class="module-art"><img src="/static/images/matching.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">01</span></div><div class="module-copy"><h3>SDGs 配對挑戰賽</h3><p>透過遊戲與挑戰，認識 17 項目標與 169 項細項，培養永續行動力。</p><a class="ds-button module-enter" href="https://sdgs-matching-game-demo.vercel.app/">進入模組 <span aria-hidden="true">→</span></a></div></article>
+        <article class="module-card ds-card" data-module="analysis"><div class="module-art"><img src="/static/images/worksheet.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">02</span></div><div class="module-copy"><h3>連動分析練習單</h3><p>從中心行動出發，練習放射、拉扯與因果分析，建立跨領域思維。</p><button class="ds-button module-enter" data-open-tab="worksheet">進入模組 <span aria-hidden="true">→</span></button></div></article>
+        <article class="module-card ds-card" data-module="carbon"><div class="module-art"><img src="/static/images/carbon.png" alt="" width="1536" height="1024" loading="lazy"><span class="module-number">03</span></div><div class="module-copy"><h3>活動碳足跡盤查表</h3><p>記錄活動數據、理解碳足跡，將低碳生活落實於每一次行動。</p><button class="ds-button module-enter" disabled>尚未開放</button></div></article>
+        <article class="module-card ds-card" data-module="food"><div class="module-art"><img src="/static/images/toolbox.png" alt="智慧工具箱與數位學習工具插圖" width="1536" height="1024" loading="lazy"><span class="module-number">04</span></div><div class="module-copy"><h3>智慧工具箱</h3><p>探索智慧學習與數位工具，讓分析與實踐更有效率。</p><button class="ds-button module-enter" data-open-tab="food">進入模組 <span aria-hidden="true">→</span></button></div></article>
+      </div>
+      <div class="practice-values"><div><span aria-hidden="true">◎</span><h3>以知識為起點</h3><p>理解 SDGs，連結生活與社會議題。</p></div><div><span aria-hidden="true">↗</span><h3>以分析看見關聯</h3><p>梳理影響、釐清因果，做出有依據的判斷。</p></div><div><span aria-hidden="true">❧</span><h3>以行動創造改變</h3><p>將學習轉化為具體可觀察的永續實踐。</p></div></div>
+    </section>
+    <section id="tabPane_nsp" class="tab-pane hidden" aria-label="NSP數位學習"><div id="nspApp"></div></section>
+    <section id="tabPane_carbon" class="tab-pane hidden ds-card coming-soon" data-module="carbon"><img src="/static/images/carbon.png" alt="碳足跡分析主題插圖"><div><span class="eyebrow">模組 03・尚未開放</span><h2>活動碳足跡盤查表</h2><p>此模組尚未連接功能程式，開放後可在此進行活動碳足跡盤查。</p><button class="ds-button" data-open-tab="home">返回首頁</button></div></section>
+    <section id="tabPane_food" class="tab-pane hidden space-y-6" data-module="food">
+      <div class="ds-card toolbox-heading">
+        <div><span class="eyebrow">智慧工具・持續擴充</span><h2>智慧工具箱</h2><p>選擇實用工具，讓日常學習、分析與永續實踐更有效率。</p></div>
+        <button class="ds-button" data-open-tab="home">返回首頁</button>
+      </div>
+      <div class="module-grid" aria-label="智慧工具清單">
+        <article class="module-card ds-card">
+          <div class="module-art"><img src="/static/images/food.png" alt="臘八粥與穀物食材插圖" width="1536" height="1024"><span class="module-number">01</span></div>
+          <div class="module-copy"><h3>臘八粥食材試算表</h3><p>從食材份量到蔬食選擇，探索日常飲食與永續生活的連結。</p><a class="ds-button module-enter" href="/tools/laba">進入智慧工具 <span aria-hidden="true">→</span></a></div>
+        </article>
+        <article class="module-card ds-card">
+          <div class="module-art"><img src="/static/images/wishing.png" alt="許願瓶與點子卡片插圖" width="1536" height="1024" loading="lazy"><span class="module-number">02</span></div>
+          <div class="module-copy"><h3>歡迎許願</h3><p>寫下你的願望與期待，讓好點子在這裡發芽，更多精彩功能即將登場。</p><button class="ds-button module-enter" disabled>敬請期待</button></div>
+        </article>
+        <article class="module-card ds-card">
+          <div class="module-art"><img src="/static/images/wishing.png" alt="許願瓶與點子卡片插圖" width="1536" height="1024" loading="lazy"><span class="module-number">03</span></div>
+          <div class="module-copy"><h3>歡迎許願</h3><p>寫下你的願望與期待，讓好點子在這裡發芽，更多精彩功能即將登場。</p><button class="ds-button module-enter" disabled>敬請期待</button></div>
+        </article>
+        <article class="module-card ds-card">
+          <div class="module-art"><img src="/static/images/wishing.png" alt="許願瓶與點子卡片插圖" width="1536" height="1024" loading="lazy"><span class="module-number">04</span></div>
+          <div class="module-copy"><h3>歡迎許願</h3><p>寫下你的願望與期待，讓好點子在這裡發芽，更多精彩功能即將登場。</p><button class="ds-button module-enter" disabled>敬請期待</button></div>
+        </article>
+      </div>
+    </section>
+    <!-- ======================================================================= -->
+    <!-- TAB 1: 連動分析練習單 -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_worksheet" data-module="analysis" class="tab-pane hidden space-y-6">
+      <div class="page-header bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">佛光永續學院專用教材</span>
+          <h2 class="text-xl font-black text-slate-900 mt-1">連動分析練習單</h2>
+          <p class="text-xs text-slate-500">今天的練習：不只列出 SDGs 編號，而是說清楚「這個行動怎麼產生影響」。</p>
+        </div>
+        <div class="worksheet-actions flex flex-wrap items-center gap-2">
+          <button type="button" onclick="createNewWorksheet()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+            ＋ 新開空白表單
+          </button>
+          <button type="button" id="viewMyWorksheetsBtn" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors">
+            📜 歷史練習單 (<span id="myWorksheetsCountBadge">0</span>)
+          </button>
+          <button type="button" id="saveDraftBtn" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-colors">
+            💾 儲存為草稿
+          </button>
+          <button type="button" id="submitWorksheetBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md shadow-emerald-600/20 transition-all">
+            🚀 正式提交練習單
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">學員姓名</label>
+            <input type="text" id="ws_userName" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium" readonly>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">所屬分會／分團／童軍團</label>
+            <input type="text" id="ws_unitName" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="例如：大慈佛光童軍團、北投第一分會">
+          </div>
+        </div>
+
+        <fieldset class="space-y-3 min-w-0">
+          <legend class="font-extrabold text-base text-slate-900"><span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">一</span>活動日期區間</span></legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="ws_activity_start_date" class="block text-sm font-semibold text-slate-700 mb-1">開始日期<span class="required-marker" aria-hidden="true"> *</span></label>
+              <input type="date" id="ws_activity_start_date" required class="w-full min-w-0 text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div class="min-w-0">
+              <label for="ws_activity_end_date" class="block text-sm font-semibold text-slate-700 mb-1">結束日期<span class="required-marker" aria-hidden="true"> *</span></label>
+              <input type="date" id="ws_activity_end_date" required class="w-full min-w-0 text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Center action -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">二</span>
+            <h3 class="font-extrabold text-base text-slate-900">選擇你的中心行動</h3>
+          </div>
+          <div class="action-picker">
+            <p class="text-sm text-slate-500">從主題分類探索，或輸入關鍵字找到你的活動。請選擇一項作為分析起點。</p>
+            <div class="action-search-row">
+              <div class="flex-1">
+                <label for="centerActionSearch" class="block text-xs font-bold text-slate-700 mb-2">活動分類<span class="required-marker" aria-hidden="true"> *</span></label>
+                <input type="search" id="centerActionSearch" placeholder="搜尋活動或類別，例如：捐血、親子、環保" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3" aria-controls="centerActionOptions">
+              </div>
+              <button type="button" id="clearCenterActionFilters" class="text-sm font-bold text-emerald-700 px-3 py-3 rounded-lg hover:bg-emerald-50">清除篩選</button>
+            </div>
+            <div id="centerActionCategories" class="action-categories" role="group" aria-label="主題分類"></div>
+            <p id="centerActionResultCount" class="text-xs text-slate-500" role="status" aria-live="polite"></p>
+            <div id="centerActionOptions" class="action-options" role="radiogroup" aria-label="中心行動" tabindex="0"></div>
+            <div id="centerActionEmpty" class="hidden text-center py-8 text-sm text-slate-500">找不到符合的活動，請縮短關鍵字或清除篩選。</div>
+            <div id="centerActionSelected" class="action-selected" role="status" aria-live="polite">尚未選擇活動</div>
+          </div>
+          <div id="centerCustomBox" class="hidden mt-2">
+            <label for="ws_centerCustom" class="block text-xs font-bold text-slate-700 mb-1">歷史紀錄的自選活動名稱</label>
+            <input type="text" id="ws_centerCustom" class="w-full text-xs sm:text-sm border border-emerald-300 rounded-xl p-2.5 bg-emerald-50/40 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <section class="space-y-5" aria-label="活動規劃與成果">
+          <input type="hidden" id="ws_activityPhase" value="before">
+          <div class="grid grid-cols-2 gap-3" role="group" aria-label="活動階段"><button type="button" data-activity-phase="before" aria-pressed="true" class="ds-button ds-button-secondary">活動前｜規劃</button><button type="button" data-activity-phase="after" aria-pressed="false" class="ds-button ds-button-secondary">活動後｜成果</button></div>
+          <div><label for="ws_activity_name" class="block text-sm font-bold mb-2">活動名稱<span class="required-marker" aria-hidden="true"> *</span></label><input id="ws_activity_name" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500" autocomplete="off"></div>
+          <div><label for="ws_activity_purpose" class="block text-sm font-bold mb-2">1. 活動目的與理念<span class="required-marker" aria-hidden="true"> *</span></label><textarea id="ws_activity_purpose" rows="3" required class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea><p class="text-xs text-slate-500 mt-1">說明辦理活動的原因、希望傳達的理念及預期效益。</p></div>
+          <div><label for="ws_activity_process" class="block text-sm font-bold mb-2">2. 活動流程與內容<span class="required-marker" aria-hidden="true"> *</span></label><textarea id="ws_activity_process" rows="3" required class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea><p class="text-xs text-slate-500 mt-1">描述活動前準備、當天流程、主要環節與互動安排。</p></div>
+          <div><label for="ws_activity_features" class="block text-sm font-bold mb-2">3. 活動創意與特色<span class="required-marker" aria-hidden="true"> *</span></label><textarea id="ws_activity_features" rows="3" required class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea><p class="text-xs text-slate-500 mt-1">說明活動亮點、創新做法，以及與一般活動不同之處。</p></div>
+          <div><label for="ws_activity_audience" class="block text-sm font-bold mb-2">4. 預計參與對象<span class="required-marker" aria-hidden="true"> *</span></label><textarea id="ws_activity_audience" rows="3" required class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea><p class="text-xs text-slate-500 mt-1"></p></div>
+          <div id="activityResults" class="hidden space-y-5 border-t border-slate-200 pt-5"><h3 class="font-bold">活動後成果補充</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label for="ws_activity_participants" class="block text-sm font-bold mb-2">實際參與人數</label><input id="ws_activity_participants" type="number" min="0" step="1" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></div>
+          <div><label for="ws_activity_volunteers" class="block text-sm font-bold mb-2">服務義工人數</label><input id="ws_activity_volunteers" type="number" min="0" step="1" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></div>
+          </div>
+          <div><label for="ws_activity_results" class="block text-sm font-bold mb-2">5. 活動成果與效益</label><textarea id="ws_activity_results" rows="3" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea></div>
+          <div><label for="ws_activity_feedback" class="block text-sm font-bold mb-2">6. 參與者回饋與感受</label><textarea id="ws_activity_feedback" rows="3" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea></div>
+          <div><label for="ws_activity_improvements" class="block text-sm font-bold mb-2">7. 檢討與改善建議</label><textarea id="ws_activity_improvements" rows="3" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-3 resize-y focus:ring-emerald-500"></textarea></div>
+          </div>
+          </section>
+        </div>
+
+        <!-- Radial Analysis -->
+        <div class="space-y-4">
+          <div class="worksheet-section-heading flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">三</span>
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">放射型分析（至少寫三條線，第四條可選）</h3>
+                <p class="text-xs text-slate-500">寫法提示：不要只寫「很環保」，要寫出「種適合當地的原生植物，讓動植物的棲地慢慢恢復」。</p>
+              </div>
+            </div>
+            <button type="button" id="addRadialLineBtn" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold border border-emerald-300">
+              ＋ 增加一條連動線
+            </button>
+          </div>
+          <div id="radialLinesContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Trade-off Analysis -->
+        <div class="space-y-4">
+          <div class="worksheet-section-heading flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">四</span>
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">拉扯檢查：善意可能帶來什麼負面影響？</h3>
+                <p class="text-xs text-slate-500">分析四問：做了什麼？連動什麼？犧牲什麼？如何改善？</p>
+              </div>
+            </div>
+            <button type="button" id="addTradeoffBtn" class="px-3 py-1.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-lg text-xs font-bold border border-emerald-300">
+              ＋ 增加一項拉扯檢查
+            </button>
+          </div>
+          <div id="tradeoffContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Causal Chain -->
+        <div class="space-y-4">
+          <div class="worksheet-section-heading flex justify-between items-start gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-black text-sm">五</span>
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">因果型分析</h3>
+                <p class="text-xs text-slate-500">提醒：「有關聯」不等於「有因果」；「可能影響」不等於「已經達成」。</p>
+              </div>
+            </div>
+            <button type="button" id="addCausalChainBtn" class="shrink-0 whitespace-nowrap px-3 py-1.5 bg-blue-50 text-blue-800 hover:bg-blue-100 rounded-lg text-xs font-bold border border-blue-300">＋ 增加一項因果鏈</button>
+          </div>
+          <div id="causalChainsContainer" class="space-y-5"></div>
+        </div>
+
+        <!-- Self-check -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-black text-sm">六</span>
+            <h3 class="font-extrabold text-sm text-slate-900">自我檢核（送出前請親自勾選確認）</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="ws_check1" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="text-slate-700 font-medium">我沒有只列 SDGs 編號，每一條線都說得出「怎麼影響」。<span class="required-marker" aria-hidden="true"> *</span></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="ws_check2" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="text-slate-700 font-medium">我分得清「可能的效益」和「已經證實的成果」。<span class="required-marker" aria-hidden="true"> *</span></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="ws_check3" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="text-slate-700 font-medium">我找出至少一項負面影響，或可能被遺漏的人。<span class="required-marker" aria-hidden="true"> *</span></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="ws_check4" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="text-slate-700 font-medium">我提出了做得到改善方法。<span class="required-marker" aria-hidden="true"> *</span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Commitment -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">七</span>
+            <h3 class="font-extrabold text-base text-slate-900">我的連動承諾宣言</h3>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/80 border border-emerald-300 space-y-3 text-xs sm:text-sm text-slate-800 leading-loose">
+            <div class="flex flex-wrap items-center gap-2">
+              <span>我願意從<span class="required-marker" aria-hidden="true"> *</span></span>
+              <input type="text" id="ws_commitStart" class="border-b-2 border-emerald-600 bg-white px-2 py-1 rounded text-xs font-bold text-emerald-900 flex-1 min-w-[200px]" placeholder="具體個人日常或社群行動">
+              <span>開始，</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span>希望促進<span class="required-marker" aria-hidden="true"> *</span></span>
+              <input type="text" id="ws_commitT1" class="border-b-2 border-emerald-600 bg-white px-2 py-1 rounded text-xs font-bold text-emerald-900 w-36" placeholder="目標或效益一">
+              <span>與<span class="required-marker" aria-hidden="true"> *</span></span>
+              <input type="text" id="ws_commitT2" class="border-b-2 border-emerald-600 bg-white px-2 py-1 rounded text-xs font-bold text-emerald-900 w-36" placeholder="目標或效益二">
+              <span>，也會留意<span class="required-marker" aria-hidden="true"> *</span></span>
+              <input type="text" id="ws_commitRisk" class="border-b-2 border-emerald-600 bg-white px-2 py-1 rounded text-xs font-bold text-emerald-900 flex-1 min-w-[180px]" placeholder="需小心的拉扯風險">
+              <span>的風險。</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span>一個月後，我會用<span class="required-marker" aria-hidden="true"> *</span></span>
+              <input type="text" id="ws_commitMetric" class="border-b-2 border-emerald-600 bg-white px-2 py-1 rounded text-xs font-bold text-emerald-900 flex-1 min-w-[240px]" placeholder="可檢核的具體指標">
+              <span>來確認自己有沒有做到。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: SDGs 17目標169細項速查表 -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_sdgs" class="tab-pane hidden space-y-6">
+      <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">SDGs 17項目標 × 169項細項目標速查表</h2>
+          <p class="text-xs text-slate-500">依據聯合國永續承諾與全球目標中文網教材版本，17個目標是方向，169項細項才是可以檢核的具體承諾。</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center pt-2">
+          <div class="relative flex-1">
+            <input type="text" id="sdgSearchInput" class="w-full text-xs sm:text-sm pl-9 pr-3 py-2 rounded-xl border border-slate-300 focus:ring-emerald-500 focus:border-emerald-500" placeholder="輸入關鍵字全文搜尋（例：海洋、貧窮、再生能源、塑膠、水資源...）">
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1 items-center text-xs">
+            <span class="text-slate-400 text-[11px] font-bold mr-1">婚禮蛋糕模型:</span>
+            <button type="button" class="tier-filter-btn active px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold" data-tier="all" onclick="setTierFilter('all', this)">全部</button>
+            <button type="button" class="tier-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" data-tier="生物圈" onclick="setTierFilter('生物圈', this)">🌿 生物圈(地基)</button>
+            <button type="button" class="tier-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" data-tier="社會" onclick="setTierFilter('社會', this)">👥 社會(中間)</button>
+            <button type="button" class="tier-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" data-tier="經濟" onclick="setTierFilter('經濟', this)">💼 經濟(上層)</button>
+            <button type="button" class="tier-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" data-tier="頂端" onclick="setTierFilter('頂端', this)">🤝 頂端夥伴</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sdgsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 3: 🥊 全新遊戲：《SDGs 地球保衛戰》(綠色永續打地鼠) -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_earth_defense" class="tab-pane hidden space-y-6">
+      
+      <!-- Intro Card -->
+      <div id="defenseIntroCard" class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-8 rounded-3xl shadow-2xl text-center space-y-5 border border-emerald-500/40">
+        <div class="flex justify-center items-center gap-3">
+          <span class="text-4xl animate-bounce">🛢️</span>
+          <span class="text-5xl animate-pulse">🔨</span>
+          <span class="text-4xl animate-bounce">🌱</span>
+        </div>
+        <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-300">
+          《SDGs 地球保衛戰》
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto leading-relaxed">
+          大地受到碳排怪、塑膠怪、濫伐怪等環境危機侵擾！化身為綠野守護隊長，在 3×3 草坪洞穴中<strong class="text-emerald-300">擊退危機破壞怪</strong>（敲擊淨化得分），同時<strong class="text-red-300">小心保護永續小精靈</strong>（誤打扣心）！每 <span id="defenseRuleSpeedText" class="text-emerald-300 font-black font-mono">1</span> 秒鐘閃過一張卡，<span id="defenseRuleDurationText" class="text-emerald-300 font-black font-mono">45</span> 秒衝刺最高英雄榮譽！
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 text-xs text-slate-300 py-2">
+          <span class="px-2.5 py-1 bg-black/40 rounded-full border border-emerald-500/40">🎯 點擊敲除：碳怪/塑膠怪 (+<span id="defenseRuleMonsterPts" class="font-bold">100</span>分)</span>
+          <span class="px-2.5 py-1 bg-black/40 rounded-full border border-red-500/40">🛡️ 千萬別打：海龜/小樹苗 (-<span id="defenseRuleGuardianPts" class="font-bold">150</span>分 扣心)</span>
+          <span class="px-2.5 py-1 bg-black/40 rounded-full border border-pink-500/40">⭐ 彩虹金星：FEVER 全場淨化 (+<span id="defenseRuleBonusPts" class="font-bold">500</span>分)</span>
+        </div>
+        <button id="startDefenseGameBtn" type="button" onclick="initNewEarthDefenseGame()" class="cursor-pointer px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-base rounded-2xl shadow-lg shadow-emerald-500/30 transform hover:scale-105 active:scale-95 transition-all">
+          🚀 立即進入地球保衛戰！
+        </button>
+      </div>
+
+      <!-- Main Game Arena -->
+      <div id="defenseMainScreen" class="hidden space-y-6">
+        <!-- HUD Status Bar -->
+        <div class="bg-slate-900 text-white p-5 rounded-2xl border border-emerald-800/60 shadow-lg flex flex-wrap justify-between items-center gap-4">
+          <div class="flex items-center gap-6">
+            <div>
+              <span class="text-[10px] text-slate-400 block font-bold">倒數計時</span>
+              <span id="defenseTimerVal" class="text-2xl font-black text-emerald-400 font-mono">45s</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block font-bold">生命值</span>
+              <span id="defenseHeartsVal" class="text-lg">❤️❤️❤️</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block font-bold">連擊倍率</span>
+              <span id="defenseComboVal" class="text-xl font-black text-emerald-400 font-mono">0x</span>
+            </div>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 block font-bold text-right">保衛積分</span>
+            <span id="defenseScoreVal" class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 font-mono">0</span>
+          </div>
+        </div>
+
+        <!-- 3x3 Whac-A-Mole Field -->
+        <div class="flex justify-center p-6 bg-gradient-to-b from-emerald-800 to-green-900 rounded-3xl border-4 border-emerald-600 shadow-2xl max-w-lg mx-auto relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(#15803d_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none"></div>
+          <div id="defenseGridContainer" class="grid grid-cols-3 gap-3 sm:gap-4 relative z-10"></div>
+        </div>
+      </div>
+
+      <!-- Victory / Game Over Screen -->
+      <div id="defenseGameOverScreen" class="hidden bg-slate-900 text-white p-8 rounded-3xl text-center space-y-6 shadow-2xl border border-emerald-500/40">
+        <span class="text-5xl inline-block animate-bounce">🏆</span>
+        <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-300">
+          地球保衛任務結算！
+        </h2>
+        
+        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto py-4">
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400 block">總得分</span>
+            <span id="finalDefenseScore" class="text-2xl font-black text-emerald-400 font-mono">0</span>
+          </div>
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400 block">最高連擊</span>
+            <span id="finalDefenseCombo" class="text-2xl font-black text-emerald-400 font-mono">0x</span>
+          </div>
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400 block">擊退危機怪</span>
+            <span id="finalDefenseMonsters" class="text-2xl font-black text-sky-400 font-mono">0 隻</span>
+          </div>
+        </div>
+
+        <div class="bg-emerald-950/60 p-4 rounded-2xl border border-emerald-500/40 max-w-md mx-auto">
+          <span class="text-xs text-emerald-300 block font-bold">榮譽守護頭銜：</span>
+          <span id="finalDefenseTitle" class="text-xl font-extrabold text-white mt-1 block">🌌 綠野傳奇守護神</span>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="submitDefenseLeaderboardBtn" class="cursor-pointer px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-lg transition-all">
+            🥇 登錄保衛英雄榜
+          </button>
+          <button id="restartDefenseGameBtn" type="button" onclick="initNewEarthDefenseGame()" class="cursor-pointer px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl transition-all">
+            🔄 再保衛一次
+          </button>
+          <button type="button" onclick="showDefenseIntroCard()" class="cursor-pointer px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all">
+            📖 查看規則說明
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 4: 🏆 保衛英雄榜 -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_leaderboard" class="tab-pane hidden space-y-6">
+      <div id="myLeaderboardCard" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 rounded-2xl shadow-md flex justify-between items-center">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">個人最佳戰績</span>
+          <h3 id="myBestTitle" class="text-lg font-black mt-1">永續守護者</h3>
+        </div>
+        <div class="flex items-center gap-6 text-right">
+          <div>
+            <span class="text-xs opacity-80 block">目前排名</span>
+            <span id="myBestRank" class="text-xl font-black">第 -- 名</span>
+          </div>
+          <div>
+            <span class="text-xs opacity-80 block">最高分</span>
+            <span id="myBestScore" class="text-xl font-black font-mono">0</span>
+          </div>
+          <div>
+            <span class="text-xs opacity-80 block">最高連擊</span>
+            <span id="myBestCombo" class="text-xl font-black font-mono">0x</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 class="font-black text-lg text-slate-900">《SDGs 地球保衛戰》保衛英雄榜 (Top 30)</h3>
+            <p class="text-xs text-slate-500">依據擊退危機怪獸總積分與連擊數即時排名</p>
+          </div>
+          <button onclick="loadLeaderboard()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700">
+            🔄 刷新榜單
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+              <tr>
+                <th class="p-3 text-center w-16">排名</th>
+                <th class="p-3">學員姓名</th>
+                <th class="p-3 text-center">挑戰項目</th>
+                <th class="p-3 text-right">總得分</th>
+                <th class="p-3 text-center">最高連擊</th>
+                <th class="p-3 text-center">榮譽稱號</th>
+                <th class="p-3 text-right">遊玩時間</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 5: ⚙️ 管理後台 (專業多頁籤管理中樞) -->
+    <!-- ======================================================================= -->
+    <section id="tabPane_admin" class="tab-pane hidden space-y-6">
+      
+      <!-- 後台頂部專業橫幅與功能頁籤導覽列 -->
+      <div class="page-header bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-100">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-700 to-blue-800 text-white flex items-center justify-center text-2xl shadow-md">
+              ⚙️
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">統一管理後台</h2>
+                <label class="inline-flex items-center gap-2 text-sm font-bold">學年度 <select id="adminAcademicYear" disabled class="border border-slate-300 rounded-lg px-3 py-2"><option value="1">2026</option></select></label>
+                <button type="button" id="manageAcademicYears" class="bg-emerald-700 text-white rounded-lg px-4 py-2 text-sm font-bold">學年度管理</button>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">系統管理</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">配對挑戰賽 × 連動分析練習單 × 課程登錄 ｜ 教學數據、學員名冊與課程紀錄集中管理</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end md:self-center">
+            <button type="button" onclick="loadAdminDashboard()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer">
+              <span>🔄</span> 重新整理數據
+            </button>
+          </div>
+        </div>
+
+        <!-- 管理功能子頁籤導覽 -->
+        <div class="flex flex-wrap items-center gap-2 pt-4" id="adminSubTabsNav">
+          <button type="button" data-admin-subtab="dashboard" onclick="switchAdminSubTab('dashboard')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 bg-emerald-700 text-white shadow-sm cursor-pointer"><span>📊</span> 儀錶板</button>
+          <button type="button" data-admin-subtab="staff" onclick="switchAdminSubTab('staff')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🛡️</span> 管理員</button>
+          <button type="button" data-admin-subtab="students" onclick="switchAdminSubTab('students')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎓</span> 學員</button>
+          <button type="button" data-admin-subtab="attendance" onclick="switchAdminSubTab('attendance')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2"><span>📚</span> 課程登錄</button>
+          <button type="button" data-admin-subtab="categories" onclick="switchAdminSubTab('categories')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🗂️</span> 連動分析練習單(分類)</button>
+          <button type="button" data-admin-subtab="worksheets" onclick="switchAdminSubTab('worksheets')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>📝</span> 連動分析練習單(評分)</button>
+          <button type="button" data-admin-subtab="matching" onclick="switchAdminSubTab('matching')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2"><span>🏆</span> SDGs配對挑戰賽</button>
+          <button type="button" data-admin-subtab="gamesettings" onclick="switchAdminSubTab('gamesettings')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎮</span> SDGs地球保衛戰</button>
+          <button type="button" data-admin-subtab="nsp_courses" onclick="switchAdminSubTab('nsp_courses')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📚 課程管理</button>
+          <button type="button" data-admin-subtab="nsp_categories" onclick="switchAdminSubTab('nsp_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">🗂️ 課程分類管理</button>
+          <button type="button" data-admin-subtab="nsp_material_categories" onclick="switchAdminSubTab('nsp_material_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📄 課程教材分類管理</button>
+          <button type="button" data-admin-subtab="nsp_instructors" onclick="switchAdminSubTab('nsp_instructors')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">👤 課程講師管理</button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 分類管理 -->
+      <div id="adminSubPane_nsp_courses" class="admin-subpane hidden"></div>
+      <div id="adminSubPane_nsp_categories" class="admin-subpane hidden"></div>
+      <div id="adminSubPane_nsp_material_categories" class="admin-subpane hidden"></div>
+      <div id="adminSubPane_nsp_instructors" class="admin-subpane hidden"></div>
+      <div id="adminSubPane_matching" class="admin-subpane hidden">
+        <div class="ds-card matching-admin-intro"><h3>SDGs 配對挑戰賽管理</h3><p>以統一管理帳號檢視遊戲數據、管理挑戰紀錄、維護 SDGs 指標與遊戲參數。</p></div>
+        <iframe id="matchingAdminFrame" class="matching-admin-frame" title="SDGs 配對挑戰賽管理工具" src="about:blank" loading="lazy"></iframe>
+      </div>
+      <div id="adminSubPane_attendance" class="admin-subpane hidden space-y-4">
+        <p id="attendanceAdminStatus" role="status" class="text-sm text-slate-600"></p>
+        <button id="attendanceAdminRetry" type="button" onclick="loadAttendanceAdmin()" class="ds-button hidden">重新載入原課程後台</button>
+        <iframe id="attendanceAdminFrame" class="matching-admin-frame hidden" title="原課程後台：課程、簽到、請假與補課管理" src="about:blank"></iframe>
+      </div>
+      <div id="adminSubPane_categories" class="admin-subpane hidden space-y-5">
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4" aria-labelledby="topicAdminTitle">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 id="topicAdminTitle" class="font-black text-lg text-slate-900">主題類別維護</h3>
+            <button type="button" id="addTopicBtn" class="px-4 py-2.5 bg-emerald-700 text-white rounded-xl text-sm font-bold">＋ 新增主題類別</button>
+          </div>
+          <form id="topicEditor" class="hidden flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[180px]">
+              <label for="topicNameInput" class="block text-sm font-bold mb-2">主題類別<span class="required-marker" aria-hidden="true"> *</span></label>
+              <input id="topicNameInput" required maxlength="80" placeholder="輸入主題類別" class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+            </div>
+            <button type="submit" class="px-4 py-2.5 bg-emerald-700 text-white rounded-xl font-bold">儲存主題類別</button>
+            <button type="button" id="cancelTopicBtn" class="px-4 py-2.5 border border-slate-300 rounded-xl font-bold">取消</button>
+          </form>
+          <p id="topicAdminStatus" role="status" class="text-sm text-red-700"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">主題類別</th><th class="p-3">活動內容筆數</th><th class="p-3">操作</th></tr></thead>
+              <tbody id="adminTopicsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 bg-emerald-50/30 space-y-4">
+            <div>
+              <h3 class="font-black text-lg text-slate-900">中心行動分類管理</h3>
+              <p class="text-sm text-slate-500 mt-1">維護活動分類、規劃示範與成果填寫指引，既有學習單保留原填寫內容。</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="flex-1 min-w-[180px]">
+                <label for="adminCategorySearch" class="block text-xs font-bold text-slate-700 mb-2">搜尋分類項目</label>
+                <input id="adminCategorySearch" type="search" placeholder="搜尋主題類別或活動內容" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5">
+              </div>
+              <button type="button" id="addCategoryBtn" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold">＋ 新增分類</button>
+              <button type="button" id="importCategoriesBtn" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold">匯入名單</button>
+              <input type="file" id="categoryImportFile" accept=".xlsx" class="hidden" aria-label="匯入分類 XLSX 名單">
+              <button type="button" id="exportCategoriesBtn" class="px-4 py-2.5 border border-slate-300 bg-white hover:bg-slate-50 rounded-xl text-sm font-bold">匯出名單</button>
+              <button type="button" id="downloadCategorySampleBtn" class="px-4 py-2.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-sm font-bold">📥 下載範例</button>
+              <button type="button" id="refreshCategoriesBtn" class="px-3 py-2.5 text-sm text-emerald-700 font-bold">重新整理</button>
+            </div>
+            <p class="text-xs text-slate-500">匯入格式：第一張工作表 A1「主題類別」、B1「活動內容」；可附 template 工作表更新活動範本。限 XLSX、2 MB、2,000 列。匯出包含範本備份，亦可直接匯入。</p>
+          </div>
+          <form id="categoryEditor" class="hidden p-5 sm:p-6 border-b border-emerald-100 bg-emerald-50/40 space-y-4">
+            <h4 id="categoryEditorTitle" class="font-bold text-emerald-900">新增分類</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="categoryNameInput" class="block text-xs font-bold text-slate-700 mb-2">主題類別<span class="required-marker" aria-hidden="true"> *</span></label>
+                <select id="categoryNameInput" required class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="categoryActionInput" class="block text-xs font-bold text-slate-700 mb-2">活動內容<span class="required-marker" aria-hidden="true"> *</span></label>
+                <input id="categoryActionInput" required maxlength="300" placeholder="輸入活動內容" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5">
+              </div>
+            </div>
+            <div id="categoryTemplateFields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div class="flex gap-2">
+              <button type="submit" id="saveCategoryBtn" class="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-bold">儲存分類與範本</button>
+              <button type="button" id="cancelCategoryBtn" class="px-4 py-2 border border-slate-300 bg-white rounded-lg text-sm font-bold">取消</button>
+            </div>
+          </form>
+          <p id="categoryAdminStatus" class="px-5 pt-4 text-sm text-slate-600" role="status" aria-live="polite"></p>
+          <div class="overflow-x-auto p-5">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 whitespace-nowrap">主題類別</th><th class="p-3">活動內容</th><th class="p-3 whitespace-nowrap">操作</th></tr></thead>
+              <tbody id="adminCategoriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子頁籤 1：[儀錶板] -->
+      <!-- =================================================================== -->
+      <div id="adminSubPane_dashboard" class="admin-subpane space-y-6">
+        <!-- Stats Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-slate-500 block">全體註冊學員</span>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm">👥</span>
+            </div>
+            <span id="adminStatStudents" class="text-3xl font-black text-slate-900 font-mono mt-2 block">0</span>
+            <span class="text-[11px] text-slate-400 block mt-1">本學年度報名名冊</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-slate-500 block">累計提交練習單</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">📑</span>
+            </div>
+            <div class="mt-2 space-y-1 text-lg font-bold">
+              <div class="text-slate-600">草稿：<span id="adminStatDraftWorksheets" class="font-mono">0</span></div>
+              <div class="text-emerald-600">正式：<span id="adminStatSubmittedWorksheets" class="font-mono">0</span></div>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-slate-500 block">地球保衛戰挑戰人次</span>
+              <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">🥊</span>
+            </div>
+            <span id="adminStatGames" class="text-3xl font-black text-blue-600 font-mono mt-2 block">0</span>
+            <span class="text-[11px] text-blue-500 block mt-1">打地鼠戰績紀錄</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-slate-500 block">全校英雄最高分</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-sm">👑</span>
+            </div>
+            <span id="adminStatMaxScore" class="text-3xl font-black text-emerald-500 font-mono mt-2 block">0</span>
+            <span class="text-[11px] text-emerald-600 block mt-1">當前王者紀錄</span>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-800">📊 連動分析練習單—17項目標選擇比例</h4>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">連動熱區分析</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">統計正式提交與已批閱的目標選擇次數；比例＝各目標次數／總選擇次數</p>
+            <div class="h-72 relative">
+              <p id="adminRadarEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">目前尚無正式練習單的目標選擇紀錄</p>
+              <canvas id="adminRadarChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-800">🎯 連動分析練習單—中心行動選擇比例</h4>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold">行動主題佔比</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">依主題類別統計正式提交與已批閱的練習單，不含草稿</p>
+            <div class="h-72 relative">
+              <p id="adminPieEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">目前尚無正式提交的練習單</p>
+              <canvas id="adminPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 子頁籤 2：[學員練習單審核與評分管理] -->
+      <!-- =================================================================== -->
+      <div id="adminSubPane_worksheets" class="admin-subpane hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">📝</span>
+                <h3 class="font-black text-base sm:text-lg text-slate-900">學員練習單審核與評分管理</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">點選 [詳情] 檢視完整內容並可匯出 Word 檔；評分完成自動發信通知該學員信箱</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="loadAdminWorksheets()" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer">
+                🔄 重新載入列表
+              </button>
+              <button onclick="exportWorksheetsCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                📥 批次匯出 CSV
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold uppercase tracking-wider">
+                <tr>
+                  <th class="p-3.5">編號</th>
+                  <th class="p-3.5">學員姓名</th>
+                  <th class="p-3.5">分會單位</th>
+                  <th class="p-3.5">中心行動</th>
+                  <th class="p-3.5 whitespace-nowrap">活動日期區間</th>
+                  <th class="p-3.5">狀態</th>
+                  <th class="p-3.5">成績</th>
+                  <th class="p-3.5 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminWorksheetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 子頁籤 3：[管理帳號與權限名單維護] -->
+      <!-- =================================================================== -->
+      <div id="adminSubPane_staff" class="admin-subpane hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-emerald-50/30">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🛡️</span>
+                <h3 class="font-black text-base sm:text-lg text-slate-900">管理員</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">帳號管理</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <input type="text" id="adminStaffSearch" oninput="loadAdminStaff(this.value)" class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-44 bg-white focus:ring-emerald-500" placeholder="搜尋管理員姓名/帳號/單位">
+              <button type="button" onclick="openAddStaffModal()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                ＋ 新增管理帳號
+              </button>
+              <button type="button" onclick="openBatchImportStaffModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                📥 匯入名單
+              </button>
+              <button type="button" onclick="exportStaffXLSX()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                📤 匯出名單
+              </button>
+              <button type="button" id="batchDeleteStaffBtn" onclick="executeBatchDeleteStaff()" disabled class="px-3.5 py-2 bg-red-600 hover:bg-red-700 disabled:bg-slate-200 text-white rounded-xl text-xs font-bold cursor-pointer">
+                🗑️ 刪除選取 (<span id="selectedStaffCount">0</span>)
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold">
+                <tr>
+                  <th class="p-3.5 text-center w-8">
+                    <input type="checkbox" id="masterStaffCb" onclick="toggleSelectAllStaff(this)">
+                  </th>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">管理員姓名</th>
+                  <th class="p-3.5">Email（帳號）</th>
+                  <th class="p-3.5">Email（備用）</th>
+                  <th class="p-3.5">密碼</th>
+                  <th class="p-3.5">單位編號</th>
+                  <th class="p-3.5">單位名稱</th>
+                  <th class="p-3.5">權限角色</th>
+                  <th class="p-3.5 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminStaffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 子頁籤 4：[學員帳號與權限名冊維護] -->
+      <!-- =================================================================== -->
+      <div id="adminSubPane_students" class="admin-subpane hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-emerald-50/30">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎓</span>
+                <h3 class="font-black text-base sm:text-lg text-slate-900">學員</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">學員專屬名冊</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <input type="text" id="adminStudentSearch" oninput="loadAdminStudents(this.value)" class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-44 bg-white focus:ring-emerald-500" placeholder="搜尋姓名/Email/分會">
+              <button type="button" onclick="openAddStudentModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                ＋ 新增學員
+              </button>
+              <button type="button" onclick="openBatchImportModal()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                📥 匯入名單
+              </button>
+              <button type="button" onclick="exportStudentsXLSX()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                📤 匯出名單
+              </button>
+              <button type="button" id="batchDeleteBtn" onclick="executeBatchDeleteStudents()" disabled class="px-3.5 py-2 bg-red-600 hover:bg-red-700 disabled:bg-slate-200 text-white rounded-xl text-xs font-bold cursor-pointer">
+                🗑️ 刪除選取 (<span id="selectedStudentCount">0</span>)
+              </button>
+            </div>
+          </div>
+          <nav aria-label="學員名冊分頁" class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 text-xs">
+            <span id="studentPageInfo" role="status" class="text-slate-600">每頁 100 筆</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="studentPrevPage" onclick="changeStudentPage(-1)" disabled class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold">上一頁</button>
+              <button type="button" id="studentNextPage" onclick="changeStudentPage(1)" disabled class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold">下一頁</button>
+            </div>
+          </nav>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold">
+                <tr>
+                  <th class="p-3.5 text-center w-8">
+                    <input type="checkbox" id="masterStudentCb" onclick="toggleSelectAllStudents(this)">
+                  </th>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">學員姓名</th>
+                  <th class="p-3.5">Email（帳號）</th>
+                  <th class="p-3.5">Email（補課平台）</th>
+                  <th class="p-3.5">聯絡電話（密碼）</th>
+                  <th class="p-3.5">分會編號</th>
+                  <th class="p-3.5">所屬分會／童軍團（完整名稱）</th>
+                  <th class="p-3.5 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 子頁籤 5：[遊戲參數與計分管理] -->
+      <!-- =================================================================== -->
+      <div id="adminSubPane_gamesettings" class="admin-subpane hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-blue-50/30">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🥊</span>
+                <h3 class="font-black text-base sm:text-lg text-slate-900">《SDGs 地球保衛戰》遊戲參數與計分管理</h3>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">即時生效</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">自訂遊戲倒數總秒數、卡片閃過節奏（預設 1 秒閃過一張卡）與各類目標得分/扣分規則</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetAdminGameSettingsToDefault()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                🔄 載入預設值
+              </button>
+              <button type="button" onclick="saveAdminGameSettings()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md transition-colors flex items-center gap-1.5 cursor-pointer">
+                <span>💾</span> 儲存遊戲設定
+              </button>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <form id="adminGameSettingsForm" onsubmit="event.preventDefault(); saveAdminGameSettings();" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <!-- 遊戲總秒數 -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-slate-800 flex items-center gap-1">
+                    <span>⏱️</span> 遊戲倒數總秒數<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">秒</span>
+                </div>
+                <input type="number" id="setting_game_duration" min="15" max="180" step="5" required class="w-full text-base font-black font-mono text-slate-800 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-500">推薦值：45 秒（亦可設 60 秒或 90 秒，讓學員更充裕體驗）</p>
+              </div>
+
+              <!-- 卡片閃過速度 (毫秒) -->
+              <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-emerald-900 flex items-center gap-1">
+                    <span>⚡</span> 卡片閃過時間 / 節奏<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">毫秒 (ms)</span>
+                </div>
+                <input type="number" id="setting_card_speed_ms" min="500" max="3000" step="100" required class="w-full text-base font-black font-mono text-slate-800 border border-emerald-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-emerald-700 font-semibold">1000 ms = 1 秒鐘閃過一張卡！節奏穩定好辨識</p>
+              </div>
+
+              <!-- 初始愛心數 -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-slate-800 flex items-center gap-1">
+                    <span>❤️</span> 起始生命愛心數<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">顆心</span>
+                </div>
+                <input type="number" id="setting_initial_lives" min="1" max="10" step="1" required class="w-full text-base font-black font-mono text-slate-800 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-500">推薦值：3 顆心（誤打守護精靈扣 1 顆心，扣完提早結束）</p>
+              </div>
+
+              <!-- 危機怪獸得分 -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-slate-800 flex items-center gap-1">
+                    <span>🎯</span> 擊退危機怪獸得分 (基礎)<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">＋分</span>
+                </div>
+                <input type="number" id="setting_monster_pts" min="10" max="1000" step="10" required class="w-full text-base font-black font-mono text-slate-800 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-500">推薦值：100 分（碳排煙囪怪、塑膠怪、濫伐推土怪等）</p>
+              </div>
+
+              <!-- 守護精靈扣分 -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-red-800 flex items-center gap-1">
+                    <span>🛡️</span> 誤打守護精靈扣分<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">－分</span>
+                </div>
+                <input type="number" id="setting_guardian_penalty" min="0" max="1000" step="10" required class="w-full text-base font-black font-mono text-slate-800 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-500">推薦值：150 分（海龜寶寶、原生小樹苗、太陽能小萌陽等）</p>
+              </div>
+
+              <!-- 彩虹金星得分 -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-black text-pink-800 flex items-center gap-1">
+                    <span>⭐</span> 彩虹永續金星 (FEVER)<span class="required-marker" aria-hidden="true"> *</span>
+                  </label>
+                  <span class="text-[11px] font-mono font-bold text-pink-600 bg-pink-50 px-1.5 py-0.5 rounded">＋分</span>
+                </div>
+                <input type="number" id="setting_bonus_pts" min="50" max="2000" step="50" required class="w-full text-base font-black font-mono text-slate-800 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-500">推薦值：500 分（敲中觸發 4 秒 FEVER 全場淨化超快感）</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS -->
+  <!-- ======================================================================= -->
+
+  <dialog id="nspMakeupDialog" aria-label="學員補課名單"></dialog>
+  <dialog id="nspPreviewDialog" aria-label="課程預覽"></dialog>
+  <dialog id="nspDialog" aria-label="NSP 課程管理編輯視窗"></dialog>
+  <!-- Student Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="studentLoginTitle" class="relative bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+      <button type="button" onclick="closeStudentLogin()" aria-label="關閉學員登入視窗" class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-xl text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100">✕</button>
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center gap-2 mb-6">
+          <img src="/static/images/ipuregreen.png?v=20261028_earth" alt="地球" width="64" height="64" class="w-16 h-16 object-contain">
+          <span class="text-2xl font-black text-[#123b36]">佛光永續學院</span>
+        </div>
+        <h3 id="studentLoginTitle" class="text-xl font-extrabold text-slate-900">學員登入</h3>
+      </div>
+
+      <div id="loginError" class="hidden mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold text-center"></div>
+
+      <div id="studentPickerBox" class="hidden mb-4 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300">
+        <p class="text-xs font-bold text-emerald-900 mb-2">📌 此帳號對應多名學員，請點選您的姓名以完成登入：</p>
+        <div id="studentPickerList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginAcademicYear" class="block text-xs font-bold text-slate-700 mb-1">學年度<span class="required-marker" aria-hidden="true"> *</span></label>
+          <select id="loginAcademicYear" required disabled class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5"><option value="1">2026</option></select>
+        </div>
+        <div>
+          <label for="loginAccount" class="block text-xs font-bold text-slate-700 mb-1">帳號<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="text" id="loginAccount" name="student_username" autocomplete="username" required class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-emerald-500" placeholder="請輸入報名時提供的電子信箱">
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1">密碼<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="password" id="loginPassword" name="student_password" autocomplete="current-password" required class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-emerald-500" placeholder="請輸入報名時提供的手機號碼">
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-colors">
+          登入系統
+        </button>
+      </form>
+      <button type="button" class="w-full mt-3 py-2 text-sm text-emerald-800 font-semibold" onclick="showLoginModal(false); handleAdminAccess();">管理員登入</button>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle" class="relative bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-emerald-200">
+      <button type="button" onclick="document.getElementById('adminLoginModal').classList.add('hidden')" aria-label="關閉管理員登入視窗" class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-xl text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100">✕</button>
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center gap-2 mb-6">
+          <img src="/static/images/ipuregreen.png?v=20261028_earth" alt="地球" width="64" height="64" class="w-16 h-16 object-contain">
+          <span class="text-2xl font-black text-[#123b36]">佛光永續學院</span>
+        </div>
+        <h3 id="adminLoginTitle" class="text-xl font-extrabold text-slate-900">管理員登入</h3>
+      </div>
+      
+      <div id="adminLoginError" class="hidden mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold text-center"></div>
+
+      <form id="adminLoginForm" autocomplete="on" class="space-y-4">
+        <div>
+          <label for="adminAccount" class="block text-xs font-bold text-slate-700 mb-1">管理員帳號<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="text" id="adminAccount" name="admin_username" required autocomplete="username" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-emerald-500" placeholder="請輸入管理員帳號">
+        </div>
+        <div>
+          <label for="adminPassword" class="block text-xs font-bold text-slate-700 mb-1">管理密碼<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="password" id="adminPassword" name="admin_password" required autocomplete="current-password" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-emerald-500" placeholder="請輸入管理密碼">
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm rounded-xl shadow-md transition-colors">
+          登入系統
+        </button>
+      </form>
+      <button type="button" class="w-full mt-3 py-2 text-sm text-emerald-800 font-semibold" onclick="document.getElementById('adminLoginModal').classList.add('hidden'); showLoginModal(true);">學員登入</button>
+    </div>
+  </div>
+
+  <!-- Worksheet Detail Modal -->
+  <div id="worksheetDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <div>
+          <h3 class="font-black text-base text-slate-900">練習單完整審查詳情</h3>
+          <p id="detailModalHeader" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="detailDownloadDocxBtn" href="javascript:void(0)" onclick="downloadCurrentDetailDocx()" class="cursor-pointer px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition-all">
+            📄 匯出成 Word 檔案 (.docx)
+          </a>
+          <button onclick="document.getElementById('worksheetDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold ml-2">✕</button>
+        </div>
+      </div>
+      <div id="detailModalBody" class="p-6 overflow-y-auto space-y-4 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Worksheet Grading Modal -->
+  <div id="gradeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-slate-900">線上批閱與成績評語</h3>
+        <button onclick="document.getElementById('gradeModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <p id="gradeModalTargetName" class="text-xs font-bold text-emerald-700"></p>
+      <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-[11px] text-emerald-800">
+        📧 評分完成後，系統將自動寄發專業審查通知信至該學員信箱。
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">評分 (0 ~ 100 分)<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="number" id="gradeScoreInput" min="0" max="100" class="w-full text-sm border border-slate-300 rounded-xl p-2.5 focus:ring-emerald-500" placeholder="例如：95">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">導師指導講評</label>
+        <textarea id="gradeCommentInput" rows="3" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-emerald-500" placeholder="針對連動作用機制、拉扯檢核或因果鏈給予學員實質回饋..."></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('gradeModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button id="gradeSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md">儲存並寄發通知信</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Attendance Modal -->
+  <div id="studentAttendanceModal" role="dialog" aria-modal="true" aria-labelledby="studentAttendanceTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b flex items-center justify-between gap-4">
+        <h3 id="studentAttendanceTitle" class="font-black text-lg text-slate-900">學員課程登錄</h3>
+        <button type="button" onclick="closeStudentAttendance()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">關閉</button>
+      </div>
+      <p id="studentAttendanceStatus" role="status" class="p-4 text-sm text-slate-600"></p>
+      <iframe id="studentAttendanceFrame" class="hidden w-full flex-1 border-0" title="學員課程登錄紀錄" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <!-- Student Backfill Modal -->
+  <div id="studentBackfillModal" role="dialog" aria-modal="true" aria-labelledby="studentBackfillTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b flex items-center justify-between gap-4">
+        <h3 id="studentBackfillTitle" class="font-black text-lg text-slate-900">學員課程登錄 <span class="text-red-600">(補登錄)</span></h3>
+        <button type="button" onclick="closeStudentAttendance(true)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">關閉</button>
+      </div>
+      <p id="studentBackfillStatus" role="status" class="p-4 text-sm text-slate-600"></p>
+      <iframe id="studentBackfillFrame" class="hidden w-full flex-1 border-0" title="學員課程登錄紀錄" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="addStudentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-slate-900">新增學員帳號</h3>
+        <button onclick="document.getElementById('addStudentModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">學員姓名<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="addStudentName" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="例如：王小明">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（帳號）<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="email" id="addStudentEmail" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="test428@gmail.com">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（補課平台）</label>
+        <input type="email" id="addStudentEmailBackup" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="選填">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">聯絡電話（預設密碼）<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="addStudentPhone" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="0920111111">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">分會／分團編號</label>
+          <input type="text" id="addStudentUnitCode" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="A102 / 童軍團">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">所屬分會完整名稱</label>
+          <input type="text" id="addStudentUnitName" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="北投第一分會">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">自訂密碼（若留空預設為電話）</label>
+        <input type="password" id="addStudentPassword" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="留空即以電話為密碼">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('addStudentModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button onclick="saveNewStudent()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">確認新增</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Student Modal -->
+  <div id="editStudentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 id="editStudentTitle" class="font-extrabold text-base text-slate-900">修改學員資料</h3>
+        <button onclick="document.getElementById('editStudentModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <input type="hidden" id="editStudentId">
+      <div>
+        <label id="editStudentNameLabel" for="editStudentName" class="block text-[11px] font-bold text-slate-700 mb-0.5">學員姓名<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="editStudentName" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+      </div>
+      <div>
+        <label id="editStudentEmailLabel" for="editStudentEmail" class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（帳號）<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="email" id="editStudentEmail" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+      </div>
+      <div>
+        <label id="editStudentEmailBackupLabel" for="editStudentEmailBackup" class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（補課平台）</label>
+        <input type="email" id="editStudentEmailBackup" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+      </div>
+      <div>
+        <label id="editStudentPhoneLabel" for="editStudentPhone" class="block text-[11px] font-bold text-slate-700 mb-0.5">聯絡電話（密碼）<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="editStudentPhone" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label id="editStudentUnitCodeLabel" for="editStudentUnitCode" class="block text-[11px] font-bold text-slate-700 mb-0.5">分會／分團編號</label>
+          <input type="text" id="editStudentUnitCode" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+        </div>
+        <div>
+          <label id="editStudentUnitNameLabel" for="editStudentUnitName" class="block text-[11px] font-bold text-slate-700 mb-0.5">所屬分會完整名稱</label>
+          <input type="text" id="editStudentUnitName" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+        </div>
+      </div>
+      <div id="editStudentPasswordBox">
+        <label class="block text-[11px] font-bold text-slate-700 mb-0.5">重設新密碼（若不變更請留空）</label>
+        <input type="password" id="editStudentPassword" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="輸入新密碼">
+      </div>
+      <div id="editUserRoleBox">
+        <label id="editStudentRoleLabel" for="editStudentRole" class="block text-[11px] font-bold text-slate-700 mb-0.5">帳號權限角色<span class="required-marker" aria-hidden="true"> *</span></label>
+        <select id="editStudentRole" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white">
+          <option value="student">🎓 學員 (student)</option>
+          <option value="teacher">👩‍🏫 授課講師／助教 (teacher)</option>
+          <option value="admin">🛡️ 系統管理員 (admin)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('editStudentModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button onclick="saveStudentEdit()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">儲存變更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Import Modal -->
+  <div id="batchImportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-slate-900">📥 批次匯入學員名冊</h3>
+        <button onclick="document.getElementById('batchImportModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">
+        請使用「匯出名單」的 XLSX 作為範本，第一張工作表的 A1～F1 為：<code class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono">學員姓名、Email（帳號）、Email（補課平台）、聯絡電話（密碼）、分會/分團/童軍團（編號）、所屬分會/分團/童軍團（完整名稱）</code>
+      </p>
+      
+      <div>
+        <label for="importFileInput" class="block text-xs font-bold text-slate-700 mb-1">上傳 XLSX 學員名冊<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="file" id="importFileInput" accept=".xlsx" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+      </div>
+
+      <p class="text-xs text-slate-500">每次最多 2,000 筆、檔案限 2 MB；姓名、帳號與電話不可空白。電話與分會編號請使用文字格式，以保留開頭的 0。</p>
+      <p id="importStudentsStatus" hidden role="status" aria-live="polite" class="text-sm font-bold text-sky-700"></p>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('batchImportModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button id="importStudentsSubmitBtn" onclick="executeBatchImport()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-md">確認批次匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Staff Modal -->
+  <div id="addStaffModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🛡️</span>
+          <h3 class="font-extrabold text-base text-slate-900">新增管理帳號</h3>
+        </div>
+        <button onclick="document.getElementById('addStaffModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <div>
+        <label for="addStaffName" class="block text-[11px] font-bold text-slate-700 mb-0.5">管理員姓名<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="addStaffName" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="例如：戴慶華 博士">
+      </div>
+      <div>
+        <label for="addStaffEmail" class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（帳號）<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" id="addStaffEmail" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="例如：admin2 或 teacher@fgu.edu.tw">
+      </div>
+      <div>
+        <label for="addStaffEmailBackup" class="block text-[11px] font-bold text-slate-700 mb-0.5">Email（備用）</label>
+        <input type="email" id="addStaffEmailBackup" class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="選填">
+      </div>
+      <div>
+        <label for="addStaffPhone" class="block text-[11px] font-bold text-slate-700 mb-0.5">密碼<span class="required-marker" aria-hidden="true"> *</span></label>
+        <input type="password" id="addStaffPhone" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="輸入密碼">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="addStaffUnitCode" class="block text-[11px] font-bold text-slate-700 mb-0.5">單位編號<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="text" id="addStaffUnitCode" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="FGU">
+        </div>
+        <div>
+          <label for="addStaffUnitName" class="block text-[11px] font-bold text-slate-700 mb-0.5">單位名稱<span class="required-marker" aria-hidden="true"> *</span></label>
+          <input type="text" id="addStaffUnitName" required class="w-full text-xs border border-slate-300 rounded-xl p-2" placeholder="佛光永續學院">
+        </div>
+      </div>
+      <div>
+        <label for="addStaffRole" class="block text-[11px] font-bold text-slate-700 mb-0.5">權限角色<span class="required-marker" aria-hidden="true"> *</span></label>
+        <select id="addStaffRole" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white">
+          <option value="admin">系統管理員</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('addStaffModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button onclick="saveNewStaff()" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-md">確認新增</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Batch Import Staff Modal -->
+  <div id="batchImportStaffModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-emerald-100 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-slate-900">📥 管理員—匯入名單</h3>
+        <button onclick="document.getElementById('batchImportStaffModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">
+        <code class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono">管理員姓名, Email（帳號）, Email（備用）, 密碼, 單位編號, 單位名稱, 權限角色</code>
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">方式一：上傳 XLSX 檔案</label>
+        <input type="file" id="importStaffFileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">方式二：直接貼上內容</label>
+        <textarea id="importStaffTextarea" rows="4" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 font-mono" placeholder="管理員, admin@gmail.com, admin_backup@gmail.com, XXXXXXXX, ipuregreen, 綠色公益基金會, 系統管理員"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('batchImportStaffModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">取消</button>
+        <button id="importStaffSubmitBtn" onclick="executeBatchImportStaff()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md">確認批次匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Worksheets Modal -->
+  <div id="myWorksheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="worksheet-history-dialog bg-white rounded-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+        <div>
+          <h3 class="font-black text-base text-slate-900">我的連動練習單歷史紀錄</h3>
+          <p class="text-xs text-slate-500">點選即可載入並隨時進行編輯修改或刪除</p>
+        </div>
+        <button onclick="document.getElementById('myWorksheetsModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">✕</button>
+      </div>
+      <div id="myWorksheetsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <dialog id="categoryDeleteDialog" class="rounded-2xl p-6 max-w-md w-[calc(100%-2rem)] shadow-2xl backdrop:bg-slate-900/50" aria-labelledby="categoryDeleteTitle">
+    <form method="dialog" class="space-y-4">
+      <h3 id="categoryDeleteTitle" class="text-lg font-black text-slate-900">刪除分類項目</h3>
+      <p id="categoryDeleteName" class="font-bold text-slate-800 break-words"></p>
+      <p class="text-sm text-slate-500">刪除後，前台將不再提供此活動。既有學習單仍保留原內容。</p>
+      <div class="flex justify-end gap-3">
+        <button value="cancel" autofocus class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-bold">取消</button>
+        <button value="delete" class="px-4 py-2 bg-red-600 text-white rounded-xl text-sm font-bold">確認刪除</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Footer -->
+  <footer class="platform-footer bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-400">
+    <div class="platform-footer-inner">
+      <p>佛光永續學院 × 佛光大學應用科技與設計學院 ｜ SDGs 與氣候行動連動分析教學專案</p>
+      <p class="text-[11px] mt-1">延伸學習資源：全球目標中文網 (globalgoals.tw) ｜ 聯合國 SDGs 官網 (sdgs.un.org/goals)</p>
+    </div>
+  </footer>
+
+  <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
+  <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
+  <script src="/static/js/app.js?v=20261117_login_resilience"></script>
+  <script src="/static/js/nsp.js?v=20261123_search_reset"></script>
+  <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
+</body>
+</html>
