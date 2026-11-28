@@ -93,6 +93,29 @@ class ViewerRoleTests(unittest.TestCase):
         response = self.client.get("/api/admin/staff/export-xlsx", headers=self.admin)
         self.assertEqual(response.status_code, 200, response.text)
 
+    def test_viewer_sees_masked_student_data(self):
+        student = {"name": "王小明", "email": "vinny.huang@gmail.com", "phone": "0912-345-678",
+                   "unit_code": "U1", "unit_name": "岡山第一分會", "role": "student"}
+        response = self.client.post("/api/admin/students", headers=self.admin, json=student)
+        self.assertEqual(response.status_code, 200, response.text)
+        raw = self.client.get("/api/admin/students", headers=self.admin).json()["items"]
+        row = next(item for item in raw if item["email"] == "vinny.huang@gmail.com")
+        self.assertEqual(row["name"], "王小明")
+        masked = self.client.get("/api/admin/students", headers=self.viewer).json()["items"]
+        row = next(item for item in masked if item["id"] == row["id"])
+        self.assertEqual((row["name"], row["email"], row["phone"]), ("王*明", "vin***@gmail.com", "0912***678"))
+        self.assertEqual(row["unit_name"], "岡山第一分會")
+        # 搜尋仍以原始資料比對
+        found = self.client.get("/api/admin/students?search=王小明", headers=self.viewer).json()
+        self.assertEqual(found["total"], 1)
+        worksheets = self.client.get("/api/worksheets", headers=self.viewer).text
+        self.assertNotIn("Student", worksheets.replace("St***", ""))
+        # 管理員名單與自己的帳號資訊不遮罩
+        staff = self.client.get("/api/admin/staff", headers=self.viewer).json()["items"]
+        self.assertIn("library@mail.fgu.edu.tw", [item["email"] for item in staff])
+        me = self.client.get("/api/auth/me", headers=self.viewer).json()
+        self.assertIn("library@mail.fgu.edu.tw", str(me))
+
     def test_viewer_can_still_log_out(self):
         response = self.client.post("/api/auth/logout", headers=self.viewer)
         self.assertNotEqual(response.status_code, 403, response.text)

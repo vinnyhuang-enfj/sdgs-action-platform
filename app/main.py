@@ -27,6 +27,7 @@ from app.mailer import send_grade_notification
 from app.sdgs_check import ensure_sdgs_seeded, ensure_users_seeded
 from app.action_catalog import CategoryWrite, TopicItem, list_topics, save_topic, delete_topic, list_actions, save_action, delete_action, read_import, import_actions, export_actions
 from app.matching_bridge import proxy_matching_request
+from app.pii_mask import mask_data
 from app.accounts import get_accounts_db, enrich_worksheets
 from app.sso import install_sso
 from app.attendance_bridge import install_attendance_admin
@@ -1298,24 +1299,55 @@ VIEWER_WRITE_EXEMPT = ("/api/auth/",)  # 登入、登出、單一登入與切換
 VIEWER_EXPORT_PATH = re.compile(r"export|sample|\.xlsx$|\.csv$|\.docx?$", re.IGNORECASE)
 
 
+# 系統檢視員看到的學員資料一律遮罩（管理員名單與自己的帳號資訊除外；課程登錄頁由該模組自行遮罩）
+VIEWER_MASK_SKIP = ("/api/auth/", "/api/admin/staff")
+
+
+def _request_token(request: Request):
+    authorization = request.headers.get("authorization")
+    query_token = request.query_params.get("token")
+    if not authorization and not query_token and request.url.path.startswith("/attendance-admin/"):
+        cookie = request.cookies.get("attendance_admin_session")
+        authorization = "Bearer " + cookie if cookie else None
+    return authorization, (None if authorization else query_token)
+
+
+async def _viewer_user(request: Request):
+    authorization, query_token = _request_token(request)
+    raw = (authorization or "").removeprefix("Bearer ").strip() or query_token
+    if not raw:
+        return None
+    payload = decode_access_token(raw)
+    if not payload or payload.get("account_type") != "staff":
+        return None  # 學員帳號不需要查詢，避免多餘的資料庫讀取
+    user = await run_in_threadpool(get_current_user, authorization=authorization, token=query_token)
+    return user if user and user.get("role") == VIEWER_ROLE else None
+
+
 async def viewer_read_only(request: Request, call_next):
     path = request.url.path
     is_write = request.method not in READ_ONLY_METHODS and not path.startswith(VIEWER_WRITE_EXEMPT)
     is_export = path.startswith(("/api/", "/attendance-admin/")) and bool(VIEWER_EXPORT_PATH.search(path))
-    if is_write or is_export:
-        authorization = request.headers.get("authorization")
-        query_token = request.query_params.get("token")
-        if not authorization and not query_token and path.startswith("/attendance-admin/"):
-            cookie = request.cookies.get("attendance_admin_session")
-            authorization = "Bearer " + cookie if cookie else None
-        if authorization or query_token:
-            user = await run_in_threadpool(get_current_user, authorization=authorization,
-                                           token=None if authorization else query_token)
-            if user and user.get("role") == VIEWER_ROLE:
-                return JSONResponse(status_code=403, headers={"Cache-Control": "no-store"}, content={
-                    "detail": "系統檢視員僅能檢視資料，無法新增、修改、刪除、編輯或匯出",
-                    "code": "VIEWER_READ_ONLY"})
-    return await call_next(request)
+    may_mask = request.method == "GET" and path.startswith("/api/") and not path.startswith(VIEWER_MASK_SKIP)
+    if not (is_write or is_export or may_mask):
+        return await call_next(request)
+    viewer = await _viewer_user(request)
+    if viewer and (is_write or is_export):
+        return JSONResponse(status_code=403, headers={"Cache-Control": "no-store"}, content={
+            "detail": "系統檢視員僅能檢視資料，無法新增、修改、刪除、編輯或匯出",
+            "code": "VIEWER_READ_ONLY"})
+    response = await call_next(request)
+    if not viewer or "application/json" not in response.headers.get("content-type", ""):
+        return response
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    try:
+        masked = json.dumps(mask_data(json.loads(body)), ensure_ascii=False).encode("utf-8")
+    except ValueError:
+        masked = body
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "etag")}
+    headers["Cache-Control"] = "no-store"
+    return Response(content=masked, status_code=response.status_code, headers=headers,
+                    media_type="application/json")
 
 
 app.middleware("http")(viewer_read_only)
