@@ -8,16 +8,16 @@ ORIGIN = "https://sdgs-action-platform-demo.vercel.app"
 NAV = [("home", "⌂", "首頁", ORIGIN + "/#home"),
        ("attendance", "📚", "課程登錄", "https://sdgs-attendance-record-demo.vercel.app/dashboard"),
        ("nsp", "📚", "NSP數位學習", ORIGIN + "/#nsp"),
-       ("matching", "🏆", "SDGs配對挑戰賽", "https://sdgs-matching-game-demo.vercel.app/"),
+       ("matching", "🏆", "SDGs配對遊戲", "https://sdgs-matching-game-demo.vercel.app/"),
        ("worksheet", "▤", "連動分析練習單", ORIGIN + "/#worksheet"),
-       ("carbon", "🌿", "活動碳足跡盤查表", ORIGIN + "/#carbon"),
+       ("carbon", "🌿", "碳足跡盤查表", ORIGIN + "/#carbon"),
        ("food", "🧰", "智慧工具箱", ORIGIN + "/#food"),
        ("admin", "⚙", "管理後台", ORIGIN + "/#admin")]
 
 
 def header(active, account):
     links = ''.join(f'<a href="{url}"' + (' aria-current="page"' if module == active else '') + f'><span aria-hidden="true">{icon}</span>{label}</a>' for module, icon, label, url in NAV)
-    return f'''<header class="platform-header" data-ui-version="{VERSION}"><div class="platform-header-inner"><a class="platform-brand" href="{ORIGIN}/"><img class="brand-globe brand-logo" src="https://sdgs-action-platform-demo.vercel.app/static/images/ipuregreen.png?v=20261028_earth" alt="地球" width="58" height="58"><span><strong>佛光永續學院</strong><small>實踐永續 × 連動分析 × 行動改變 × 共創未來</small></span></a><div class="platform-account">{account}</div></div><nav class="platform-nav" aria-label="主要功能"><div class="platform-nav-inner">{links}</div></nav></header>'''
+    return f'''<header class="platform-header" data-ui-version="{VERSION}"><div class="platform-header-inner"><a class="platform-brand" href="{ORIGIN}/"><img class="brand-globe brand-logo" src="https://sdgs-action-platform-demo.vercel.app/static/images/ipuregreen.png?v=20261028_earth" alt="地球" width="58" height="58"><span><strong>佛光永續學院 [Demo]</strong><small>實踐永續 × 連動分析 × 行動改變 × 共創未來</small></span></a><div class="platform-account">{account}</div></div><nav class="platform-nav" aria-label="主要功能"><div class="platform-nav-inner">{links}</div></nav></header>'''
 
 
 def outputs():
