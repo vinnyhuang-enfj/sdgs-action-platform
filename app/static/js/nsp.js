@@ -80,7 +80,7 @@ window.NSP = (() => {
   async function preview(id) {
     await stop();
     const row=adminRows.find(c=>c.id===Number(id)); if(!row)return;
-    previewCourse={...structuredClone(row),category:meta.terms.find(t=>t.id===row.category_id)?.name||'',instructors:meta.instructors.filter(i=>row.instructor_ids.includes(i.id)).map(i=>i.name),material_categories:Object.fromEntries(meta.terms.map(t=>[t.id,t.name])),progress:[],completed:0,total:lessons(row).length,percent:0};
+    previewCourse={...structuredClone(row),category:meta.terms.find(t=>t.id===row.category_id)?.name||'',instructors:meta.instructors.filter(i=>row.instructor_ids.includes(i.id)).map(i=>i.preview_name||i.name),material_categories:Object.fromEntries(meta.terms.map(t=>[t.id,t.name])),progress:[],completed:0,total:lessons(row).length,percent:0};
     const modal=document.getElementById('nspPreviewDialog');
     modal.innerHTML=`<header class="nsp-preview-header"><h2>課程預覽</h2>${button('關閉預覽','preview-close','',true)}</header><div id="nspPreviewContent"></div>`;
     modal.onclose=()=>{stop(false);previewCourse=null;modal.innerHTML='';};

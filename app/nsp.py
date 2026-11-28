@@ -326,6 +326,9 @@ def install_nsp(app, require_user, require_admin):
             terms = [dict(r) for r in conn.cursor().execute("SELECT t.*,n.number FROM nsp_terms t JOIN nsp_term_numbers n ON n.term_id=t.id WHERE t.year_id=? ORDER BY t.id", (current_year_id.get(),)).fetchall()]
             instructors = [dict(r) for r in conn.cursor().execute("SELECT i.*,n.number FROM nsp_instructors i JOIN nsp_instructor_numbers n ON n.instructor_id=i.id WHERE i.year_id=? ORDER BY i.id", (current_year_id.get(),)).fetchall()]
         add_audit_names(terms + instructors)
+        for instructor in instructors:
+            # 課程預覽「授課講師」顯示用：完整姓名（系統檢視員亦不遮罩）
+            instructor["preview_name"] = instructor["name"]
         return {"terms": terms, "instructors": instructors}
 
     @app.get("/api/nsp/admin/catalog")
