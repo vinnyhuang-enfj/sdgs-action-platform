@@ -44,10 +44,34 @@
             allow="fullscreen; autoplay" allowfullscreen></iframe>
   </main>
   <script>
-    // 森林生態觀察儀按「返回智慧工具箱」時，回到平台的智慧工具箱
+    var forestFrame = document.getElementById('forestFrame');
+    var forestOrigin = new URL(forestFrame.src).origin;
+    var platformUser = null;
+
+    // 已登入的學員：把姓名提供給森林生態觀察儀的「實地觀察單」預設帶入
+    function sendUser() {
+      if (platformUser && forestFrame.contentWindow) {
+        forestFrame.contentWindow.postMessage({ type: 'sdgs-platform:user', name: platformUser.name }, forestOrigin);
+      }
+    }
+    (async function loadUser() {
+      try {
+        var token = localStorage.getItem('sdgs_token');
+        if (!token) return;
+        var response = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+        if (!response.ok) return;
+        var user = await response.json();
+        if (user.role === 'student' || user.account_type === 'student') platformUser = { name: user.name };
+        sendUser();
+      } catch (error) { /* 未登入或讀取失敗時維持空白，由學員自行填寫 */ }
+    })();
+    forestFrame.addEventListener('load', sendUser);
+
     window.addEventListener('message', function (event) {
-      if (!/^https:\/\/sdgs-forest-observer[\w-]*\.vercel\.app$/.test(event.origin)) return;
-      if (event.data && event.data.type === 'sdgs-forest-observer:back-toolbox') window.location.href = '/#food';
+      if (event.origin !== forestOrigin || !event.data) return;
+      if (event.data.type === 'sdgs-forest-observer:ready') sendUser();
+      // 森林生態觀察儀按「返回智慧工具箱」時，回到平台的智慧工具箱
+      if (event.data.type === 'sdgs-forest-observer:back-toolbox') window.location.href = '/#food';
     });
   </script>
 </body>
