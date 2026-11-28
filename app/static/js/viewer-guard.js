@@ -7,7 +7,9 @@
 (function () {
   "use strict";
 
-  var WRITE_WORDS = /新增|修改|刪除|編輯|匯入|儲存|上傳|發布|發佈|送出|提交|批次|重設|重置|移除|建立|補登|登記|套用|初始化|清空|還原|排序調整|設為/;
+  var WRITE_WORDS = /新增|修改|刪除|編輯|匯入|儲存|上傳|發布|發佈|送出|提交|批次|重設|重置|移除|建立|補登|登記|套用|初始化|清空|還原|排序調整|設為|更新/;
+  // 指定一律反灰的按鈕（即使含「匯出」等檢視字樣）
+  var FORCE_LOCK = /Word\s*匯出|批閱評分|批閱|評分送出/;
   var SAFE_WORDS = /匯出|下載|搜尋|查詢|檢視|預覽|篩選|登入|登出|切換帳號|關閉|返回|上一頁|下一頁|重新整理|列印/;
   var EXEMPT_CONTAINERS = "#adminLoginModal, #studentLoginModal, .viewer-guard-banner";
   var MESSAGE = "系統檢視員僅能檢視資料，無法新增、修改、刪除或編輯";
@@ -92,7 +94,7 @@
       if (el.closest(EXEMPT_CONTAINERS)) continue;
       if (el.type === "file" || (el.type === "checkbox")) { lock(el); continue; }
       var text = labelOf(el);
-      if (WRITE_WORDS.test(text) && !SAFE_WORDS.test(text)) lock(el);
+      if (FORCE_LOCK.test(text) || (WRITE_WORDS.test(text) && !SAFE_WORDS.test(text))) lock(el);
     }
   }
 
