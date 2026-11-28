@@ -7,10 +7,10 @@
 (function () {
   "use strict";
 
-  var WRITE_WORDS = /新增|修改|刪除|編輯|匯入|儲存|上傳|發布|發佈|送出|提交|批次|重設|重置|移除|建立|補登|登記|套用|初始化|清空|還原|排序調整|設為|更新/;
+  var WRITE_WORDS = /新增|修改|刪除|編輯|匯入|儲存|上傳|發布|發佈|送出|提交|批次|重設|重置|移除|建立|補登|登記|套用|初始化|清空|還原|排序調整|設為|更新|載入預設值|簽到|請假|補課登錄|取消：/;
   // 指定一律反灰的按鈕（即使含「匯出」等檢視字樣）
-  var FORCE_LOCK = /Word\s*匯出|批閱評分|批閱|評分送出/;
-  var SAFE_WORDS = /匯出|下載|搜尋|查詢|檢視|預覽|篩選|登入|登出|切換帳號|關閉|返回|上一頁|下一頁|重新整理|列印/;
+  var FORCE_LOCK = /Word\s*匯出|匯出成 Word|批閱評分|批閱|評分送出|^確認$|^確定$/;
+  var SAFE_WORDS = /匯出|下載|搜尋|查詢|檢視|預覽|篩選|登入|登出|切換帳號|關閉|返回|上一頁|下一頁|重新整理|列印|重設所有條件|清除篩選|^課程登錄/;
   var EXEMPT_CONTAINERS = "#adminLoginModal, #studentLoginModal, .viewer-guard-banner";
   var MESSAGE = "系統檢視員僅能檢視資料，無法新增、修改、刪除或編輯";
 
@@ -84,8 +84,19 @@
     el.classList.add("viewer-locked");
   }
 
+  var LOCK_FIELDS = "#adminGameSettingsForm input, #adminGameSettingsForm select, input[id^='setting-'], " +
+    "#edit-target-active, #gradeScoreInput, #gradeCommentInput, #academicYearForm input, #academicYearForm select, " +
+    "#masterStaffCb, #masterStudentCb, #topicEditor input, #topicEditor select, #categoryEditor input, " +
+    "#categoryEditor select, #categoryEditor textarea";
+
   function scan(root) {
     if (!isViewer()) return;
+    var fields = (root || document).querySelectorAll(LOCK_FIELDS);
+    for (var f = 0; f < fields.length; f++) {
+      if (fields[f].type === "search") continue;
+      lock(fields[f]);
+      if ("readOnly" in fields[f]) fields[f].readOnly = true;
+    }
     var nodes = (root || document).querySelectorAll(
       "button, a[onclick], label[for], [role=button], input[type=submit], input[type=button], input[type=file], .staff-cb, .student-cb, input[type=checkbox][onchange]"
     );
@@ -93,7 +104,7 @@
       var el = nodes[i];
       if (el.closest(EXEMPT_CONTAINERS)) continue;
       if (el.type === "file" || (el.type === "checkbox")) { lock(el); continue; }
-      var text = labelOf(el);
+      var text = labelOf(el).replace(/^[^\u4e00-\u9fffA-Za-z0-9＋+]+/, "");
       if (FORCE_LOCK.test(text) || (WRITE_WORDS.test(text) && !SAFE_WORDS.test(text))) lock(el);
     }
   }
