@@ -22,6 +22,11 @@ NAME_KEYS = {"user_name", "student_name", "nickname", "real_name", "challenger_n
 EMAIL_KEYS = {"email", "user_email", "email_backup", "email_pathdemy", "student_email", "backup_email"}
 PHONE_KEYS = {"phone", "mobile", "user_phone", "student_phone", "cellphone"}
 PERSON_HINTS = EMAIL_KEYS | PHONE_KEYS | NAME_KEYS | {"user_id", "student_id", "platform_id", "account_type"}
+# 建立者／修改者（管理員）：*_name 為姓名，created_by / updated_by 為帳號（通常是信箱）。
+# 這些欄位不列入 PERSON_HINTS，避免把分類名稱等一般資料誤判為個人資料。
+AUDIT_NAME_KEYS = {"created_by_name", "updated_by_name", "graded_by_name", "creator_name", "editor_name",
+                   "modified_by_name", "operator_name", "admin_name"}
+AUDIT_ACCOUNT_KEYS = {"created_by", "updated_by", "graded_by", "modified_by", "operator"}
 
 
 def mask_name(value):
@@ -94,6 +99,10 @@ def mask_data(data, skip_keys=()):
             result[key] = mask_email(value)
         elif key in PHONE_KEYS and isinstance(value, (str, int)):
             result[key] = mask_phone(value)
+        elif key in AUDIT_NAME_KEYS and isinstance(value, str):
+            result[key] = mask_name(value)
+        elif key in AUDIT_ACCOUNT_KEYS and isinstance(value, str):
+            result[key] = mask_email(value) if "@" in value else mask_name(value)
         elif (key in NAME_KEYS or (key == "name" and person)) and isinstance(value, str):
             result[key] = mask_name(value)
         else:

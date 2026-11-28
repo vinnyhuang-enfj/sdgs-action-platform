@@ -125,6 +125,15 @@ class ViewerRoleTests(unittest.TestCase):
         everyone = self.client.get("/api/admin/staff", headers=self.admin).json()
         self.assertEqual({item["role"] for item in everyone["items"]}, {"admin", "viewer"})
 
+    def test_admin_audit_names_are_masked_but_category_names_are_not(self):
+        from app.pii_mask import mask_data
+        row = mask_data({"name": "永續教育", "created_by": "wongveezher@gmail.com", "created_by_name": "王瑋澤",
+                         "updated_by_name": "Vinny Huang", "created_at": "2026/11/25"})
+        self.assertEqual(row["name"], "永續教育")
+        self.assertEqual(row["created_by_name"], "王*澤")
+        self.assertEqual(row["updated_by_name"], "Vi*** Hu***")
+        self.assertEqual(row["created_by"], "won***@gmail.com")
+
     def test_viewer_can_still_log_out(self):
         response = self.client.post("/api/auth/logout", headers=self.viewer)
         self.assertNotEqual(response.status_code, 403, response.text)
