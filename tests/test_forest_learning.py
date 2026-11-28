@@ -62,6 +62,28 @@ class ForestLearningTests(unittest.TestCase):
             rows = conn.execute("SELECT module, action, item_name, user_name FROM forest_learning_events ORDER BY id").fetchall()
         self.assertEqual([tuple(r) for r in rows], [("quiz", "pass", "1. 外來種", "沈先生"), ("plant", "check", "白匏子", "沈先生")])
 
+    def test_worksheet_saved_on_certificate_and_updated_same_day(self):
+        body = {"student_name": "沈先生", "observe_date": "2026-11-30", "station_group": "第一組 (0→4)",
+                "stations": [{"id": 0, "name": "0 入口草坪", "sky": 9, "overhead": "開闊天空", "underfoot": "草皮"}],
+                "obs_seen": "山蘇附生", "obs_related": "落葉滋養蝸牛", "obs_me": "減少光害",
+                "snapshot": {"quiz_passed": ["0", "1", "2"], "quiz_total": 3, "plant_checked": ["p01"], "plant_total": 12,
+                             "sdg_matched": [], "sdg_total": 5}}
+        r = self.client.post("/api/forest/worksheet", headers=self.student, json=body)
+        self.assertEqual(r.status_code, 200, r.text)
+        body["obs_me"] = "參與公民科學"
+        self.client.post("/api/forest/worksheet", headers=self.student, json=body)
+        with database.get_db() as conn:
+            rows = conn.execute("SELECT student_name, observe_date, obs_me, quiz_count, plant_count, certificate_count, stations "
+                                "FROM forest_worksheets").fetchall()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(tuple(rows[0])[:6], ("沈先生", "2026-11-30", "參與公民科學", 3, 1, 2))
+        self.assertEqual(json.loads(rows[0][6])[0]["cover_pct"], 10)
+        latest = self.client.get("/api/forest/progress", headers=self.student).json()["worksheet"]
+        self.assertEqual(latest["obs_me"], "參與公民科學")
+        bad = dict(body, observe_date="2026/11/30")
+        self.assertEqual(self.client.post("/api/forest/worksheet", headers=self.student, json=bad).status_code, 400)
+        self.assertEqual(self.client.post("/api/forest/worksheet", headers=self.admin, json=body).status_code, 403)
+
     def test_rejects_bad_input_and_staff(self):
         snap = {"quiz_total": 3, "plant_total": 12, "sdg_total": 5}
         self.assertEqual(self.post({"module": "quiz", "action": "delete"}, snap).status_code, 400)

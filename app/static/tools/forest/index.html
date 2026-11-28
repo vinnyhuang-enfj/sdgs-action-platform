@@ -51,7 +51,7 @@
     // 已登入的學員：把姓名（實地觀察單預設帶入）與已儲存的學習進度提供給森林生態觀察儀
     function sendUser() {
       if (platformUser && forestFrame.contentWindow) {
-        forestFrame.contentWindow.postMessage({ type: 'sdgs-platform:user', name: platformUser.name, progress: platformUser.progress }, forestOrigin);
+        forestFrame.contentWindow.postMessage({ type: 'sdgs-platform:user', name: platformUser.name, progress: platformUser.progress, worksheet: platformUser.worksheet }, forestOrigin);
       }
     }
 
@@ -76,21 +76,42 @@
         var user = await response.json();
         if (user.role !== 'student' && user.account_type !== 'student') return;
         platformToken = token;
-        var progress = null;
+        var progress = null, worksheet = null;
         try {
           var saved = await fetch('/api/forest/progress', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-          if (saved.ok) progress = (await saved.json()).progress;
+          if (saved.ok) { var body = await saved.json(); progress = body.progress; worksheet = body.worksheet; }
         } catch (error) { /* 讀不到既有進度時從頭開始 */ }
-        platformUser = { name: user.name, progress: progress };
+        platformUser = { name: user.name, progress: progress, worksheet: worksheet };
         sendUser();
       } catch (error) { /* 未登入或讀取失敗時維持空白，由學員自行填寫 */ }
     })();
     forestFrame.addEventListener('load', sendUser);
 
+    // 按下［成果證書］：把實地觀察單存進資料庫，並回報結果給森林生態觀察儀顯示
+    function saveWorksheet(worksheet) {
+      if (!platformUser || !platformToken || !worksheet) return;
+      learningQueue = learningQueue.then(function () {
+        return fetch('/api/forest/worksheet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + platformToken },
+          body: JSON.stringify(worksheet)
+        }).then(async function (response) {
+          var body = {};
+          try { body = await response.json(); } catch (e) {}
+          var detail = Array.isArray(body.detail) ? '資料格式不正確' : body.detail;
+          reply(response.ok, response.ok ? body.message : (detail || '實地觀察單儲存失敗，請稍後再試'));
+        }).catch(function () { reply(false, '網路連線中斷，實地觀察單尚未儲存'); });
+      });
+      function reply(ok, message) {
+        forestFrame.contentWindow.postMessage({ type: 'sdgs-platform:worksheet-saved', ok: ok, message: message }, forestOrigin);
+      }
+    }
+
     window.addEventListener('message', function (event) {
       if (event.origin !== forestOrigin || !event.data) return;
       if (event.data.type === 'sdgs-forest-observer:ready') sendUser();
       if (event.data.type === 'sdgs-forest-observer:learning') saveLearning({ event: event.data.event, snapshot: event.data.snapshot });
+      if (event.data.type === 'sdgs-forest-observer:worksheet') saveWorksheet(event.data.worksheet);
       // 森林生態觀察儀按「返回智慧工具箱」時，回到平台的智慧工具箱
       if (event.data.type === 'sdgs-forest-observer:back-toolbox') window.location.href = '/#food';
     });

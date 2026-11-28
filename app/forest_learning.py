@@ -60,6 +60,31 @@ CREATE_SQL = (
         created_at TEXT
     )""",
     "CREATE INDEX IF NOT EXISTS idx_forest_events_user ON forest_learning_events(academic_year_id, user_id, account_type)",
+    """CREATE TABLE IF NOT EXISTS forest_worksheets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        academic_year_id INTEGER NOT NULL DEFAULT 1,
+        user_id INTEGER NOT NULL,
+        account_type TEXT NOT NULL DEFAULT 'student',
+        user_name TEXT,
+        student_name TEXT,
+        observe_date TEXT NOT NULL,
+        station_group TEXT,
+        stations TEXT DEFAULT '[]',
+        obs_seen TEXT,
+        obs_related TEXT,
+        obs_me TEXT,
+        quiz_count INTEGER DEFAULT 0,
+        quiz_total INTEGER DEFAULT 0,
+        plant_count INTEGER DEFAULT 0,
+        plant_total INTEGER DEFAULT 0,
+        sdg_count INTEGER DEFAULT 0,
+        sdg_total INTEGER DEFAULT 0,
+        progress_pct INTEGER DEFAULT 0,
+        certificate_count INTEGER DEFAULT 1,
+        created_at TEXT,
+        updated_at TEXT,
+        UNIQUE (academic_year_id, user_id, account_type, observe_date)
+    )""",
 )
 _READY = set()
 
@@ -131,6 +156,19 @@ def progress_row(conn, year, user_id, account_type):
     return data
 
 
+def latest_worksheet(conn, year, user_id, account_type):
+    row = run(conn, "SELECT * FROM forest_worksheets WHERE academic_year_id = ? AND user_id = ? AND account_type = ? "
+                    "ORDER BY updated_at DESC, id DESC LIMIT 1", (year, user_id, account_type)).fetchone()
+    if not row:
+        return None
+    data = dict(row)
+    try:
+        data["stations"] = json.loads(data.get("stations") or "[]")
+    except ValueError:
+        data["stations"] = []
+    return data
+
+
 def install_forest_learning(app, require_user, staff_roles, get_account_type):
     from typing import List, Optional
 
@@ -156,6 +194,23 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
         event: EventIn
         snapshot: SnapshotIn
 
+    class StationIn(BaseModel):
+        id: int
+        name: str = ""
+        sky: int = Field(default=0, ge=0, le=10)
+        overhead: Optional[str] = ""
+        underfoot: Optional[str] = ""
+
+    class WorksheetIn(BaseModel):
+        student_name: str
+        observe_date: str
+        station_group: Optional[str] = ""
+        stations: List[StationIn] = Field(default_factory=list, max_length=20)
+        obs_seen: Optional[str] = ""
+        obs_related: Optional[str] = ""
+        obs_me: Optional[str] = ""
+        snapshot: SnapshotIn = Field(default_factory=SnapshotIn)
+
     def student_only(user):
         if user.get("role") in staff_roles:
             raise HTTPException(403, "森林生態觀察儀的學習紀錄只記錄學員帳號")
@@ -168,7 +223,9 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
         student_only(user)
         try:
             with get_forest_db() as conn:
-                return {"progress": progress_row(conn, year_of(user), user["user_id"], get_account_type(user))}
+                year, account_type = year_of(user), get_account_type(user)
+                return {"progress": progress_row(conn, year, user["user_id"], account_type),
+                        "worksheet": latest_worksheet(conn, year, user["user_id"], account_type)}
         except RuntimeError as error:
             raise HTTPException(503, str(error))
 
@@ -208,3 +265,46 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
         except RuntimeError as error:
             raise HTTPException(503, str(error))
         return {"success": True, "progress_pct": pct}
+
+    @app.post("/api/forest/worksheet")
+    def forest_worksheet(data: WorksheetIn, user: dict = Depends(require_user)):
+        """按下［成果證書］時儲存實地觀察單；同一天再按一次會更新同一筆。"""
+        student_only(user)
+        from datetime import date as _date
+        name = data.student_name.strip()[:50]
+        try:
+            observe_date = _date.fromisoformat(data.observe_date.strip()).isoformat()
+        except ValueError:
+            raise HTTPException(400, "觀察日期格式不正確")
+        if not name:
+            raise HTTPException(400, "請填寫學員姓名")
+        stations = [{"id": st.id, "name": st.name[:30], "sky": st.sky, "cover_pct": (10 - st.sky) * 10,
+                     "overhead": (st.overhead or "")[:100], "underfoot": (st.underfoot or "")[:100]} for st in data.stations]
+        snap = data.snapshot
+        quiz, plants, sdgs = clean_ids(snap.quiz_passed), clean_ids(snap.plant_checked), clean_ids(snap.sdg_matched)
+        totals = (count(snap.quiz_total, 50), count(snap.plant_total, 50), count(snap.sdg_total, 50))
+        done = min(len(quiz), totals[0]) + min(len(plants), totals[1]) + min(len(sdgs), totals[2])
+        pct = round(done * 100 / sum(totals)) if sum(totals) else 0
+        now = now_taipei()
+        year, account_type = year_of(user), get_account_type(user)
+        try:
+            with get_forest_db() as conn:
+                run(conn, """INSERT INTO forest_worksheets (academic_year_id, user_id, account_type, user_name, student_name,
+                        observe_date, station_group, stations, obs_seen, obs_related, obs_me, quiz_count, quiz_total,
+                        plant_count, plant_total, sdg_count, sdg_total, progress_pct, certificate_count, created_at, updated_at)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
+                        ON CONFLICT (academic_year_id, user_id, account_type, observe_date) DO UPDATE SET
+                        user_name = excluded.user_name, student_name = excluded.student_name,
+                        station_group = excluded.station_group, stations = excluded.stations,
+                        obs_seen = excluded.obs_seen, obs_related = excluded.obs_related, obs_me = excluded.obs_me,
+                        quiz_count = excluded.quiz_count, quiz_total = excluded.quiz_total,
+                        plant_count = excluded.plant_count, plant_total = excluded.plant_total,
+                        sdg_count = excluded.sdg_count, sdg_total = excluded.sdg_total, progress_pct = excluded.progress_pct,
+                        certificate_count = forest_worksheets.certificate_count + 1, updated_at = excluded.updated_at""",
+                    (year, user["user_id"], account_type, user.get("name", ""), name, observe_date,
+                     (data.station_group or "")[:30], json.dumps(stations, ensure_ascii=False),
+                     (data.obs_seen or "")[:500], (data.obs_related or "")[:500], (data.obs_me or "")[:500],
+                     len(quiz), totals[0], len(plants), totals[1], len(sdgs), totals[2], pct, now, now))
+        except RuntimeError as error:
+            raise HTTPException(503, str(error))
+        return {"success": True, "observe_date": observe_date, "message": "實地觀察單已儲存到學習紀錄"}
