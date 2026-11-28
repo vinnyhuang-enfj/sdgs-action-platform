@@ -116,6 +116,15 @@ class ViewerRoleTests(unittest.TestCase):
         me = self.client.get("/api/auth/me", headers=self.viewer).json()
         self.assertIn("library@mail.fgu.edu.tw", str(me))
 
+    def test_viewer_only_sees_viewer_accounts(self):
+        data = self.client.get("/api/admin/staff", headers=self.viewer).json()
+        self.assertEqual({item["role"] for item in data["items"]}, {"viewer"})
+        self.assertEqual(data["total"], 1)
+        found = self.client.get("/api/admin/staff?search=admin", headers=self.viewer).json()
+        self.assertNotIn("admin", [item["role"] for item in found["items"]])
+        everyone = self.client.get("/api/admin/staff", headers=self.admin).json()
+        self.assertEqual({item["role"] for item in everyone["items"]}, {"admin", "viewer"})
+
     def test_viewer_can_still_log_out(self):
         response = self.client.post("/api/auth/logout", headers=self.viewer)
         self.assertNotEqual(response.status_code, 403, response.text)

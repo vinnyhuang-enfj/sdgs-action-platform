@@ -928,6 +928,10 @@ def get_admin_staff(
         cursor = conn.cursor()
         query = "SELECT id, name, email, email_backup, phone, unit_code, unit_name, role, created_at FROM admin WHERE role IN ('admin', 'teacher', 'viewer')"
         params = []
+        if user.get("role") == VIEWER_ROLE:
+            # 系統檢視員只能看到系統檢視員帳號，系統管理員／講師資料一律隱藏
+            query += " AND role = ?"
+            params.append(VIEWER_ROLE)
         if search:
             s = f"%{search.strip()}%"
             query += " AND (name LIKE ? OR email LIKE ? OR phone LIKE ? OR unit_code LIKE ? OR unit_name LIKE ?)"
