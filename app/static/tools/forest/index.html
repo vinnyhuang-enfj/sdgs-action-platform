@@ -48,6 +48,21 @@
     var forestOrigin = new URL(forestFrame.src).origin;
     var platformUser = null, platformToken = null;
 
+    // 後台維護的題型（守護挑戰／植物圖鑑／SDGs配對）：先送題型，再送學員資料，讓進度依最新題目還原
+    var forestContent = null;
+    var contentReady = fetch('/api/forest/content', { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (body) { forestContent = body; })
+      .catch(function () { /* 讀不到時沿用觀察儀內建題目 */ });
+    function sendAll() {
+      contentReady.then(function () {
+        if (forestContent && forestFrame.contentWindow) {
+          forestFrame.contentWindow.postMessage({ type: 'sdgs-platform:content', content: forestContent }, forestOrigin);
+        }
+        sendUser();
+      });
+    }
+
     // 已登入的學員：把姓名（實地觀察單預設帶入）與已儲存的學習進度提供給森林生態觀察儀
     function sendUser() {
       if (platformUser && forestFrame.contentWindow) {
@@ -82,10 +97,10 @@
           if (saved.ok) { var body = await saved.json(); progress = body.progress; worksheet = body.worksheet; }
         } catch (error) { /* 讀不到既有進度時從頭開始 */ }
         platformUser = { name: user.name, progress: progress, worksheet: worksheet };
-        sendUser();
+        sendAll();
       } catch (error) { /* 未登入或讀取失敗時維持空白，由學員自行填寫 */ }
     })();
-    forestFrame.addEventListener('load', sendUser);
+    forestFrame.addEventListener('load', sendAll);
 
     // 按下［成果證書］：把實地觀察單存進資料庫，並回報結果給森林生態觀察儀顯示
     function saveWorksheet(worksheet) {
@@ -109,7 +124,7 @@
 
     window.addEventListener('message', function (event) {
       if (event.origin !== forestOrigin || !event.data) return;
-      if (event.data.type === 'sdgs-forest-observer:ready') sendUser();
+      if (event.data.type === 'sdgs-forest-observer:ready') sendAll();
       if (event.data.type === 'sdgs-forest-observer:learning') saveLearning({ event: event.data.event, snapshot: event.data.snapshot });
       if (event.data.type === 'sdgs-forest-observer:worksheet') saveWorksheet(event.data.worksheet);
       // 森林生態觀察儀按「返回智慧工具箱」時，回到平台的智慧工具箱

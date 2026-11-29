@@ -112,11 +112,35 @@ def get_forest_db():
         yield connection
 
 
+# 後來新增的欄位（實地觀察單要列出分會單位與三項學習內容）
+ADDED_COLUMNS = (
+    ("forest_worksheets", "unit_code", "TEXT"),
+    ("forest_worksheets", "unit_name", "TEXT"),
+    ("forest_worksheets", "obs_disappear_first", "TEXT"),
+    ("forest_worksheets", "obs_disappear_reason", "TEXT"),
+    ("forest_worksheets", "quiz_passed", "TEXT DEFAULT '[]'"),
+    ("forest_worksheets", "plant_checked", "TEXT DEFAULT '[]'"),
+    ("forest_worksheets", "sdg_matched", "TEXT DEFAULT '[]'"),
+)
+MIN_PROGRESS_PCT = 60
+
+
+def column_names(conn, table):
+    return {dict(row)["name"] for row in run(conn, f"PRAGMA table_info({table})").fetchall()}
+
+
 def ensure_tables(conn, key):
     if key in _READY:
         return
     for sql in CREATE_SQL:
         run(conn, sql)
+    existing = {}
+    for table, column, kind in ADDED_COLUMNS:
+        if table not in existing:
+            existing[table] = column_names(conn, table)
+        if column not in existing[table]:
+            run(conn, f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+            existing[table].add(column)
     _READY.add(key)
 
 
@@ -209,6 +233,8 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
         obs_seen: Optional[str] = ""
         obs_related: Optional[str] = ""
         obs_me: Optional[str] = ""
+        obs_disappear_first: Optional[str] = ""
+        obs_disappear_reason: Optional[str] = ""
         snapshot: SnapshotIn = Field(default_factory=SnapshotIn)
 
     def student_only(user):
@@ -278,6 +304,13 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
             raise HTTPException(400, "觀察日期格式不正確")
         if not name:
             raise HTTPException(400, "請填寫學員姓名")
+        missing = [label for label, value in (("三層次觀察筆記①", data.obs_seen), ("三層次觀察筆記②", data.obs_related),
+                                              ("三層次觀察筆記③", data.obs_me), ("最先消失的生物", data.obs_disappear_first),
+                                              ("消失的原因", data.obs_disappear_reason)) if not (value or "").strip()]
+        if not data.stations or any(not (st.overhead or "").strip() or not (st.underfoot or "").strip() for st in data.stations):
+            missing.insert(0, "各測站的頭頂與腳下觀察")
+        if missing:
+            raise HTTPException(400, "實地觀察單尚未填寫完整：" + "、".join(missing))
         stations = [{"id": st.id, "name": st.name[:30], "sky": st.sky, "cover_pct": (10 - st.sky) * 10,
                      "overhead": (st.overhead or "")[:100], "underfoot": (st.underfoot or "")[:100]} for st in data.stations]
         snap = data.snapshot
@@ -285,25 +318,35 @@ def install_forest_learning(app, require_user, staff_roles, get_account_type):
         totals = (count(snap.quiz_total, 50), count(snap.plant_total, 50), count(snap.sdg_total, 50))
         done = min(len(quiz), totals[0]) + min(len(plants), totals[1]) + min(len(sdgs), totals[2])
         pct = round(done * 100 / sum(totals)) if sum(totals) else 0
+        if pct < MIN_PROGRESS_PCT:
+            raise HTTPException(400, f"探索進度需達 {MIN_PROGRESS_PCT}% 才能送出成果證書（目前 {pct}%）")
         now = now_taipei()
         year, account_type = year_of(user), get_account_type(user)
         try:
             with get_forest_db() as conn:
                 run(conn, """INSERT INTO forest_worksheets (academic_year_id, user_id, account_type, user_name, student_name,
-                        observe_date, station_group, stations, obs_seen, obs_related, obs_me, quiz_count, quiz_total,
-                        plant_count, plant_total, sdg_count, sdg_total, progress_pct, certificate_count, created_at, updated_at)
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
+                        unit_code, unit_name, observe_date, station_group, stations, obs_seen, obs_related, obs_me,
+                        obs_disappear_first, obs_disappear_reason, quiz_passed, plant_checked, sdg_matched,
+                        quiz_count, quiz_total, plant_count, plant_total, sdg_count, sdg_total, progress_pct,
+                        certificate_count, created_at, updated_at)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
                         ON CONFLICT (academic_year_id, user_id, account_type, observe_date) DO UPDATE SET
                         user_name = excluded.user_name, student_name = excluded.student_name,
+                        unit_code = excluded.unit_code, unit_name = excluded.unit_name,
                         station_group = excluded.station_group, stations = excluded.stations,
                         obs_seen = excluded.obs_seen, obs_related = excluded.obs_related, obs_me = excluded.obs_me,
+                        obs_disappear_first = excluded.obs_disappear_first, obs_disappear_reason = excluded.obs_disappear_reason,
+                        quiz_passed = excluded.quiz_passed, plant_checked = excluded.plant_checked, sdg_matched = excluded.sdg_matched,
                         quiz_count = excluded.quiz_count, quiz_total = excluded.quiz_total,
                         plant_count = excluded.plant_count, plant_total = excluded.plant_total,
                         sdg_count = excluded.sdg_count, sdg_total = excluded.sdg_total, progress_pct = excluded.progress_pct,
                         certificate_count = forest_worksheets.certificate_count + 1, updated_at = excluded.updated_at""",
-                    (year, user["user_id"], account_type, user.get("name", ""), name, observe_date,
+                    (year, user["user_id"], account_type, user.get("name", ""), name,
+                     ((user.get("profile") or {}).get("unit_code") or user.get("unit_code") or "")[:30], (user.get("unit_name") or "")[:100], observe_date,
                      (data.station_group or "")[:30], json.dumps(stations, ensure_ascii=False),
                      (data.obs_seen or "")[:500], (data.obs_related or "")[:500], (data.obs_me or "")[:500],
+                     (data.obs_disappear_first or "")[:200], (data.obs_disappear_reason or "")[:300],
+                     json.dumps(quiz, ensure_ascii=False), json.dumps(plants, ensure_ascii=False), json.dumps(sdgs, ensure_ascii=False),
                      len(quiz), totals[0], len(plants), totals[1], len(sdgs), totals[2], pct, now, now))
         except RuntimeError as error:
             raise HTTPException(503, str(error))

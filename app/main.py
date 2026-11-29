@@ -190,6 +190,8 @@ from app.carbon_inventory import install_carbon_inventory
 install_carbon_inventory(app, require_user, require_admin, get_db, STAFF_ROLES, get_account_type)
 from app.forest_learning import install_forest_learning
 install_forest_learning(app, require_user, STAFF_ROLES, get_account_type)
+from app.forest_content import install_forest_content
+install_forest_content(app, require_admin, STAFF_ROLES)
 
 
 @app.api_route("/api/matching-admin/{path:path}", methods=["GET", "PUT", "DELETE"])

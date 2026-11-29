@@ -658,6 +658,74 @@
           <button type="button" data-admin-subtab="matching" onclick="switchAdminSubTab('matching')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2"><span>🏆</span> SDGs配對遊戲</button>
           <button type="button" data-admin-subtab="gamesettings" onclick="switchAdminSubTab('gamesettings')"
             class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎮</span> SDGs地球保衛戰</button>
+          <button type="button" data-admin-subtab="forest" onclick="switchAdminSubTab('forest')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🌲</span> 森林生態觀察儀</button>
+        </div>
+      </div>
+
+      <!-- 森林生態觀察儀：守護挑戰／植物圖鑑／SDGs配對 題型維護＋實地觀察單檢視 -->
+      <div id="adminSubPane_forest" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🌲</span> 森林生態觀察儀</h3>
+            <p class="text-xs text-slate-500 mt-1">維護智慧工具箱「森林生態觀察儀」的題型，並檢視學員送出成果證書的實地觀察單。題型修改後，學員重新開啟觀察儀即套用。</p>
+          </div>
+          <button type="button" id="faAddBtn" onclick="ForestAdmin.add()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">＋ 新增</button>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2 border-b border-slate-200" role="tablist" aria-label="森林生態觀察儀">
+          <button type="button" role="tab" id="faTab_quiz" aria-selected="true" onclick="ForestAdmin.tab('quiz')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">🛡️ 守護挑戰</button>
+          <button type="button" role="tab" id="faTab_plant" aria-selected="false" onclick="ForestAdmin.tab('plant')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">🌿 植物圖鑑</button>
+          <button type="button" role="tab" id="faTab_sdg" aria-selected="false" onclick="ForestAdmin.tab('sdg')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">🏆 SDGs配對</button>
+          <button type="button" role="tab" id="faTab_worksheets" aria-selected="false" onclick="ForestAdmin.tab('worksheets')" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">📋 實地觀察單</button>
+        </div>
+
+        <div id="faPane_quiz" role="tabpanel" aria-labelledby="faTab_quiz" class="pt-5">
+          <p id="faSummary_quiz" class="text-sm font-bold text-slate-700" role="status"></p>
+          <p class="text-xs text-slate-500 mt-1">每一題 2～5 個選項、剛好 1 個正確答案；學員選了選項後會看到該選項的解析說明。</p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[980px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr><th class="px-3 py-2 text-center w-16">排序</th><th class="px-3 py-2 text-left w-32">關卡名稱</th><th class="px-3 py-2 text-left">題目</th><th class="px-3 py-2 text-left">正確答案</th><th class="px-3 py-2 text-center w-20">選項數</th><th class="px-3 py-2 text-center w-20">狀態</th><th class="px-3 py-2 text-center w-40">操作</th></tr></thead>
+              <tbody id="faRows_quiz"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="faPane_plant" role="tabpanel" aria-labelledby="faTab_plant" class="pt-5 hidden">
+          <p id="faSummary_plant" class="text-sm font-bold text-slate-700" role="status"></p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[980px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr><th class="px-3 py-2 text-center w-16">排序</th><th class="px-3 py-2 text-left w-20">照片</th><th class="px-3 py-2 text-left w-44">植物名稱／學名</th><th class="px-3 py-2 text-left w-44">生態角色／分類</th><th class="px-3 py-2 text-left">說明</th><th class="px-3 py-2 text-center w-20">狀態</th><th class="px-3 py-2 text-center w-40">操作</th></tr></thead>
+              <tbody id="faRows_plant"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="faPane_sdg" role="tabpanel" aria-labelledby="faTab_sdg" class="pt-5 hidden">
+          <p id="faSummary_sdg" class="text-sm font-bold text-slate-700" role="status"></p>
+          <p class="text-xs text-slate-500 mt-1">學員把左欄的 SDG 與右欄打亂順序的「森林行動說明」配成一組。</p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[760px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr><th class="px-3 py-2 text-center w-16">排序</th><th class="px-3 py-2 text-left w-56">SDG 名稱</th><th class="px-3 py-2 text-left">對應的森林行動說明</th><th class="px-3 py-2 text-center w-20">狀態</th><th class="px-3 py-2 text-center w-40">操作</th></tr></thead>
+              <tbody id="faRows_sdg"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="faPane_worksheets" role="tabpanel" aria-labelledby="faTab_worksheets" class="pt-5 hidden">
+          <form class="flex flex-wrap items-end gap-x-5 gap-y-3" onsubmit="event.preventDefault(); ForestAdmin.search(1);">
+            <label class="text-sm font-bold text-slate-700">關鍵字
+              <input id="faWsKeyword" type="search" placeholder="學員姓名、分會單位" class="ml-1 text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white min-w-[14rem]"></label>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">查詢</button>
+            <button type="button" onclick="ForestAdmin.clearSearch()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">清除篩選</button>
+          </form>
+          <p id="faWsSummary" class="mt-4 text-sm font-bold text-slate-700" role="status" aria-live="polite"></p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full min-w-[1100px] text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr><th class="px-3 py-2 text-left">編號</th><th class="px-3 py-2 text-left">學員姓名</th><th class="px-3 py-2 text-left">分會單位</th><th class="px-3 py-2 text-left">觀察日期</th><th class="px-3 py-2 text-center">守護挑戰</th><th class="px-3 py-2 text-center">植物圖鑑</th><th class="px-3 py-2 text-center">SDGs配對</th><th class="px-3 py-2 text-center">探索</th><th class="px-3 py-2 text-center">證書次數</th><th class="px-3 py-2 text-left">最後送出</th><th class="px-3 py-2 text-center">操作</th></tr></thead>
+              <tbody id="faRows_worksheets"></tbody>
+            </table>
+          </div>
+          <div id="faWsPager" class="mt-3 flex items-center justify-between text-xs text-slate-600"></div>
         </div>
       </div>
 
@@ -1541,6 +1609,31 @@
     </div>
   </div>
 
+  <div id="faEditModal" role="dialog" aria-modal="true" aria-labelledby="faEditTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b flex items-center justify-between gap-4">
+        <h3 id="faEditTitle" class="font-black text-base text-slate-900">編輯</h3>
+        <button type="button" onclick="ForestAdmin.closeModal('faEditModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold" aria-label="關閉">✕</button>
+      </div>
+      <div id="faEditBody" class="p-5 overflow-y-auto space-y-4"></div>
+      <div class="p-4 border-t bg-slate-50 flex flex-wrap items-center justify-end gap-3">
+        <p id="faEditError" class="hidden mr-auto text-sm font-bold text-rose-700" role="alert"></p>
+        <button type="button" onclick="ForestAdmin.closeModal('faEditModal')" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-bold">取消</button>
+        <button type="button" id="faEditSave" onclick="ForestAdmin.save()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="faDetailModal" role="dialog" aria-modal="true" aria-labelledby="faDetailTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b flex items-center justify-between gap-4">
+        <h3 id="faDetailTitle" class="font-black text-base text-slate-900">實地觀察單</h3>
+        <button type="button" onclick="ForestAdmin.closeModal('faDetailModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold" aria-label="關閉">✕</button>
+      </div>
+      <div id="faDetailBody" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
   <div id="myWorksheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="worksheet-history-dialog bg-white rounded-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex justify-between items-center">
@@ -1576,10 +1669,11 @@
 
   <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
-  <script src="/static/js/app.js?v=20261129_wstools"></script>
+  <script src="/static/js/app.js?v=20261129_fa1"></script>
   <script src="/static/js/nsp.js?v=20261128_preview_instructor"></script>
   <script src="/static/js/carbon-factors.js?v=20261128_cfp2"></script>
   <script src="/static/js/carbon-inventory.js?v=20261128_ci1"></script>
+  <script src="/static/js/forest-admin.js?v=20261129_fa1"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
   <script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script>
 </body>

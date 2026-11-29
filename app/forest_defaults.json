@@ -1,0 +1,190 @@
+{
+ "quizzes": [
+  {
+   "code": "q1",
+   "short_title": "1. 外來種",
+   "question": "Q1. 受干擾林緣出現快速攀爬遮蔽陽光的「小花蔓澤蘭」，移除時應注意什麼？",
+   "options": [
+    {
+     "text": "A. 兼顧辨識、監測、適當移除及移除後原生植被恢復",
+     "correct": true,
+     "exp": "答對了！只一次性清除而缺乏持續監測與原生植被恢復，外來植物仍可能重新入侵。"
+    },
+    {
+     "text": "B. 直接噴灑強力除草劑並翻動整片林床土壤",
+     "correct": false,
+     "exp": "不當使用除草劑與翻動土壤會破壞土壤微生物與螢火蟲食物網！"
+    },
+    {
+     "text": "C. 把森林所有落葉掃光即可根除",
+     "correct": false,
+     "exp": "落葉層是森林養分循環起點，不能隨意清除。"
+    }
+   ]
+  },
+  {
+   "code": "q2",
+   "short_title": "2. 落葉網",
+   "question": "Q2. 為什麼把步道兩側林床落葉全部清掃乾淨，反而會傷害螢火蟲族群？",
+   "options": [
+    {
+     "text": "A. 因為成蟲只吃乾枯落葉維生",
+     "correct": false,
+     "exp": "關鍵在於陸生螢火蟲「幼蟲」的棲地與獵物食物網！"
+    },
+    {
+     "text": "B. 落葉滋養蝸牛與蛞蝓（螢火蟲幼蟲獵物）並維持土壤濕度庇護",
+     "correct": true,
+     "exp": "完全正確！大幅清除落葉會破壞土壤保水與螢火蟲幼蟲食物網。"
+    }
+   ]
+  },
+  {
+   "code": "q3",
+   "short_title": "3. 長監測",
+   "question": "Q3. 步雲逵螢火蟲累積紀錄由 8 種增至 14 種，生態解讀上應保持什麼態度？",
+   "options": [
+    {
+     "text": "A. 「紀錄增加」代表名錄擴充，受調查努力量與方法影響，應建立長期監測制度",
+     "correct": true,
+     "exp": "太專業了！不宜僅以單次活動數據評斷復育成果，需靠固定樣區長期追蹤。"
+    },
+    {
+     "text": "B. 代表只要種單一樹種，明年物種數必翻倍",
+     "correct": false,
+     "exp": "森林復育重在生態功能與結構多樣性，並須長期監測。"
+    }
+   ]
+  }
+ ],
+ "plants": [
+  {
+   "code": "p01",
+   "name": "五節芒",
+   "sci": "Miscanthus floridulus",
+   "role": "早期草本",
+   "category": "pioneer",
+   "description": "陽光充足開闊地的早期演替草本，根系發達能固定表土。"
+  },
+  {
+   "code": "p02",
+   "name": "白匏子",
+   "sci": "Mallotus paniculatus",
+   "role": "先驅樹種",
+   "category": "pioneer",
+   "description": "低海拔向陽先驅喬木，葉背灰白，率先在開闊地成林。"
+  },
+  {
+   "code": "p03",
+   "name": "水冬瓜",
+   "sci": "Saurauia tristyla",
+   "role": "林緣先驅小喬木",
+   "category": "pioneer",
+   "description": "喜愛潮濕林緣與溪谷，果實為鳥類與動物重要食源。"
+  },
+  {
+   "code": "p04",
+   "name": "九芎",
+   "sci": "Lagerstroemia subcostata",
+   "role": "中期樹種（接班）",
+   "category": "pioneer",
+   "description": "樹幹光滑堅硬，屬於森林演替中期的接班樹種。"
+  },
+  {
+   "code": "p05",
+   "name": "豬母乳",
+   "sci": "Ficus fistulosa",
+   "role": "後期演替樹種",
+   "category": "mature",
+   "description": "具幹生果現象的耐陰榕屬植物，代表森林邁向成熟穩定。"
+  },
+  {
+   "code": "p06",
+   "name": "山蘇",
+   "sci": "Asplenium nidus",
+   "role": "成熟林附生蕨類",
+   "category": "mature",
+   "description": "附生於成熟林樹幹上，鳥巢狀葉叢攔截落葉形成空中微棲地。"
+  },
+  {
+   "code": "p07",
+   "name": "雞屎樹",
+   "sci": "Lasianthus spp.",
+   "role": "林下耐陰灌木",
+   "category": "mature",
+   "description": "亞熱帶森林林下層耐陰灌木，果實供養林下鳥類。"
+  },
+  {
+   "code": "p08",
+   "name": "冷清草",
+   "sci": "Elatostema lineolatum",
+   "role": "溪邊潮濕指標",
+   "category": "mature",
+   "description": "溪畔陰涼高濕度指標草本，適合螢火蟲幼蟲與蝸牛棲息。"
+  },
+  {
+   "code": "p09",
+   "name": "小花蔓澤蘭",
+   "sci": "Mikania micrantha",
+   "role": "入侵蔓藤",
+   "category": "invasive",
+   "description": "快速攀爬覆蓋其他植物枝葉、遮蔽陽光，危害原生林。"
+  },
+  {
+   "code": "p10",
+   "name": "香澤蘭",
+   "sci": "Chromolaena odorata",
+   "role": "入侵灌木",
+   "category": "invasive",
+   "description": "在受干擾開闊地建立優勢族群，競爭原生植物生長資源。"
+  },
+  {
+   "code": "p11",
+   "name": "銀合歡",
+   "sci": "Leucaena leucocephala",
+   "role": "入侵喬木",
+   "category": "invasive",
+   "description": "易形成單一優勢群落，抑制其他原生植物幼苗更新。"
+  },
+  {
+   "code": "p12",
+   "name": "大花咸豐草",
+   "sci": "Bidens pilosa",
+   "role": "入侵草本",
+   "category": "invasive",
+   "description": "瘦果具倒刺易傳播，常在步道邊緣快速擴張。"
+  }
+ ],
+ "sdgs": [
+  {
+   "code": "sdg15",
+   "label": "SDG 15｜陸域生命",
+   "color": "bg-emerald-600",
+   "target_desc": "森林永續管理、棲地保護、外來入侵種管理。"
+  },
+  {
+   "code": "sdg13",
+   "label": "SDG 13｜氣候行動",
+   "color": "bg-teal-700",
+   "target_desc": "維護森林與土壤碳庫，提升氣候調適能力。"
+  },
+  {
+   "code": "sdg6",
+   "label": "SDG 6｜淨水衛生",
+   "color": "bg-sky-600",
+   "target_desc": "森林植被與土壤調節水循環、減少侵蝕。"
+  },
+  {
+   "code": "sdg4",
+   "label": "SDG 4｜優質教育",
+   "color": "bg-rose-600",
+   "target_desc": "透過戶外導覽培養生態素養與科學觀察能力。"
+  },
+  {
+   "code": "sdg17",
+   "label": "SDG 17｜夥伴關係",
+   "color": "bg-indigo-700",
+   "target_desc": "結合學校、公益基金會、專業團隊與志工。"
+  }
+ ]
+}

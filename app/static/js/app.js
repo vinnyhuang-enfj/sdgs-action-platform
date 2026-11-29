@@ -1928,6 +1928,7 @@ window.switchAdminSubTab = function(subTab) {
   if (subTab.startsWith("nsp_")) window.NSP?.admin(subTab);
   if (subTab === "carbon_factors") window.CarbonFactors?.load();
   if (subTab === "carbon_scores") window.CarbonInventory?.admin();
+  if (subTab === "forest") window.ForestAdmin?.open();
 };
 
 async function loadAttendanceAdmin() {
