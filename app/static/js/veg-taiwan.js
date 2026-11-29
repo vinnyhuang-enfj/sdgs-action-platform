@@ -23,10 +23,17 @@
     return data;
   }
 
-  function fillSelect(select, values) {
+  function fillSelect(select, values, counts) {
     const current = select.value;
-    select.innerHTML = '<option value="">全部</option>' + values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    select.innerHTML = '<option value="">全部</option>' + values.map((v) =>
+      `<option value="${esc(v)}">${esc(v)}${counts && counts[v] ? `（${counts[v]} 間）` : ""}</option>`).join("");
     if (values.includes(current)) select.value = current;
+  }
+
+  // 點清單中的類別，直接以該類別查詢
+  function pickCategory(value) {
+    field("category").value = value;
+    search(1);
   }
 
   function cityChanged() {
@@ -50,7 +57,7 @@
       const data = await api(`/admin/veg-taiwan?${params}`);
       ui.loaded = true;
       ui.options = data.options;
-      fillSelect(field("category"), data.options.categories);
+      fillSelect(field("category"), data.options.categories, data.options.category_counts);
       fillSelect(field("city"), data.options.cities);
       cityChanged();
       $("vtUpdatedAt").textContent = data.updated_at || "尚未下載";
@@ -63,7 +70,7 @@
         tbody.innerHTML = data.items.map((r) => `
           <tr class="border-t border-slate-100 hover:bg-slate-50 align-top">
             <td class="px-3 py-2.5 font-bold text-slate-900 min-w-[10rem]">${r.website ? `<a href="${esc(r.website)}" target="_blank" rel="noopener" class="hover:text-emerald-700 hover:underline">${esc(r.name)}</a>` : esc(r.name)}</td>
-            <td class="px-3 py-2.5 min-w-[7rem]">${esc(r.category || "—")}</td>
+            <td class="px-3 py-2.5 min-w-[7rem]">${r.category ? `<button type="button" onclick="VegTaiwan.pickCategory(this.dataset.v)" data-v="${esc(r.category)}" title="只看「${esc(r.category)}」" class="text-left hover:text-emerald-700 hover:underline">${esc(r.category)}</button>` : "—"}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.city || "—")}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.district || "—")}</td>
             <td class="px-3 py-2.5 min-w-[14rem]">${esc(r.address || "—")}</td>
@@ -105,5 +112,5 @@
     }
   }
 
-  window.VegTaiwan = { open, search, reset, sync, cityChanged };
+  window.VegTaiwan = { open, search, reset, sync, cityChanged, pickCategory };
 })();

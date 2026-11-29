@@ -225,13 +225,15 @@ def query(conn, filters, page=1, page_size=50):
 
 def options(conn):
     rows = run(conn, "SELECT category, city, district FROM veg_taiwan_restaurants").fetchall()
-    categories, districts = set(), {}
+    counts, districts = {}, {}
     for category, city, district in rows:
         if clean(category):
-            categories.add(clean(category))
+            counts[clean(category)] = counts.get(clean(category), 0) + 1
         if city and district:
             districts.setdefault(city, set()).add(district)
-    return {"categories": sorted(categories), "cities": sorted({r[1] for r in rows if r[1]}),
+    # 類別選單＝清單「類別」欄的原文，依餐廳數由多到少排列
+    categories = sorted(counts, key=lambda c: (-counts[c], c))
+    return {"categories": categories, "category_counts": counts, "cities": sorted({r[1] for r in rows if r[1]}),
             "districts": {city: sorted(values) for city, values in sorted(districts.items())}}
 
 
