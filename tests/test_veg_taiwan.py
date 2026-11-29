@@ -105,9 +105,11 @@ class ApiTests(unittest.TestCase):
         data = q()
         self.assertEqual((data["total"], data["all_total"]), (6, 6))
         self.assertTrue(data["updated_at"])
-        self.assertIn("全素", data["options"]["categories"])
+        self.assertEqual(data["options"]["categories"],
+                         ["中式/歐式料理", "中式料理", "全素、奶蛋素", "素食簡餐", "蔬食、部分餐點可改全素"])
         self.assertEqual(data["options"]["districts"]["台北市"], ["北投區", "大安區"])
-        self.assertEqual(q(category="全素")["total"], 3)
+        self.assertEqual(q(category="全素、奶蛋素")["total"], 2)
+        self.assertEqual(q(category="全素")["total"], 0)
         self.assertEqual([i["name"] for i in q(city="台北市", district="北投區")["items"]], ["SU 蔬食料理"])
         self.assertEqual(q(phone="0228946428")["total"], 1)
         self.assertEqual(q(address="台北市大安區")["total"], 1)

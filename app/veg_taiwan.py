@@ -197,9 +197,9 @@ def query(conn, filters, page=1, page_size=50):
             where.append(f"{key} = ?")
             params.append(value)
     category = clean(filters.get("category"))
-    if category:  # 素食種類常是「全素、奶蛋素」這種組合，選「全素」也要查得到
-        where.append("category LIKE ?")
-        params.append(f"%{category}%")
+    if category:  # 下拉選單列出清單中的類別原文（例如「全素、奶蛋素」），以完全相同比對
+        where.append("category = ?")
+        params.append(category)
     for key in TEXT_FILTERS:
         value = clean(filters.get(key))
         if not value:
@@ -227,10 +227,8 @@ def options(conn):
     rows = run(conn, "SELECT category, city, district FROM veg_taiwan_restaurants").fetchall()
     categories, districts = set(), {}
     for category, city, district in rows:
-        for token in re.split(r"[、,，/]", category or ""):
-            token = clean(token)
-            if token:
-                categories.add(token)
+        if clean(category):
+            categories.add(clean(category))
         if city and district:
             districts.setdefault(city, set()).add(district)
     return {"categories": sorted(categories), "cities": sorted({r[1] for r in rows if r[1]}),
