@@ -226,7 +226,8 @@ def query(conn, filters, page=1, page_size=50):
 def options(conn):
     rows = run(conn, "SELECT category, city, district FROM veg_taiwan_restaurants").fetchall()
     counts, districts = {}, {}
-    for category, city, district in rows:
+    for row in rows:  # Turso 的資料列逐一取值會拿到欄位名稱，所以一律用索引
+        category, city, district = row[0], row[1], row[2]
         if clean(category):
             counts[clean(category)] = counts.get(clean(category), 0) + 1
         if city and district:

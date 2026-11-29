@@ -65,6 +65,22 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(records["臨海芋蔬坊"]["phone"], "082-373-587、0937-392-902")
         self.assertEqual(records["臨海芋蔬坊"]["address"], "金門縣金城鎮民權路30巷3弄1號")
 
+    def test_options_with_turso_rows(self):
+        class TursoRow(dict):  # 線上 Turso 的資料列：可用索引取值，但逐一取值時拿到的是欄位名稱
+            def __init__(self, values):
+                super().__init__(zip(("category", "city", "district"), values))
+                self.values_ = values
+
+            def __getitem__(self, key):
+                return self.values_[key] if isinstance(key, int) else super().__getitem__(key)
+
+        rows = [TursoRow(("全素", "台北市", "大安區")), TursoRow(("全素、奶蛋素", "台北市", "北投區")),
+                TursoRow(("全素", "基隆市", "信義區"))]
+        with patch.object(vt, "run", lambda conn, sql, params=(): type("C", (), {"fetchall": lambda self: rows})()):
+            options = vt.options(None)
+        self.assertEqual(options["categories"], ["全素", "全素、奶蛋素"])
+        self.assertEqual(options["districts"], {"台北市": ["北投區", "大安區"], "基隆市": ["信義區"]})
+
     def test_bad_download_keeps_data(self):
         with self.assertRaises(vt.VegGuideError):
             vt.fetch_all(session=FakeSession(content=b"not a zip"))
