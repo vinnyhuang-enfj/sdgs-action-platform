@@ -165,5 +165,34 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/admin/veg-restaurants/sync", headers=self.viewer).status_code, 403)
 
 
+class DatabaseTests(unittest.TestCase):
+    def test_uses_vegetarian_restaurant_turso_database(self):
+        class FakeConn:
+            def __init__(self, url, token):
+                self.url, self.token, self.closed, self.sql = url, token, False, []
+
+            def cursor(self):
+                conn = self
+
+                class Cursor:
+                    def execute(self, sql, params=()):
+                        conn.sql.append(sql)
+                        return self
+                return Cursor()
+
+            def close(self):
+                self.closed = True
+
+        env = {"VEG_DATABASE_URL": "libsql://veg.example", "VEG_AUTH_TOKEN": "t"}
+        with patch.dict(os.environ, env), patch.object(vr, "TursoConnection", FakeConn):
+            with vr.get_veg_db() as conn:
+                self.assertEqual((conn.url, conn.token), ("libsql://veg.example", "t"))
+                self.assertTrue(any("veg_restaurants" in sql for sql in conn.sql))
+        self.assertTrue(conn.closed)
+        with patch.dict(os.environ, {"VERCEL": "1"}), self.assertRaises(vr.VegGuideError):
+            with vr.get_veg_db():
+                pass
+
+
 if __name__ == "__main__":
     unittest.main()

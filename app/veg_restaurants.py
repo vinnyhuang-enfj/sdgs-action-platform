@@ -7,15 +7,23 @@
 列表頁每張餐廳卡片的 class 帶有評鑑標籤（例如 tag-3star2025），只保留指定年度（預設 2025 年）獲評的餐廳；
 再進入每間餐廳的文章頁讀取電話、地址與簡介。網站沒有「料理類別」欄位，類別依店名與簡介的關鍵字自動判斷。
 按［批次下載］時整批更新：全部抓取成功才取代舊資料，任何一頁失敗都保留原本的清單。
+
+資料庫：sdgs-vegetarian-restaurant 的 Turso 資料庫（Vercel 環境變數，值來自 ipuregreen-demo.env）
+  VEG_DATABASE_URL  ← sdgs-vegetarian-restaurant_TURSO_AUTH_URL
+  VEG_AUTH_TOKEN    ← sdgs-vegetarian-restaurant_TURSO_AUTH_TOKEN
+本機未設定時改用平台本機資料庫，方便測試。
 """
 import html as html_lib
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 import requests
 
 from app.carbon_factors import now_taipei, run
+from app.database import TursoConnection, get_db as platform_db
 
 BASE_URL = "https://ipuregreen.org/veg/"
 STAR_PAGES = {3: 1940, 2: 1956, 1: 1972}
@@ -245,6 +253,28 @@ def fetch_all(year=EVALUATION_YEAR, session=None):
 
 
 # ----------------------------------------------------------------- 資料庫
+def veg_db_configured():
+    return bool(os.getenv("VEG_DATABASE_URL", "").strip() and os.getenv("VEG_AUTH_TOKEN", "").strip())
+
+
+@contextmanager
+def get_veg_db():
+    """sdgs-vegetarian-restaurant 的 Turso 資料庫；本機未設定時使用平台資料庫。"""
+    if veg_db_configured():
+        connection = TursoConnection(os.environ["VEG_DATABASE_URL"], os.environ["VEG_AUTH_TOKEN"])
+        try:
+            ensure_tables(connection)
+            yield connection
+        finally:
+            connection.close()
+        return
+    if os.getenv("VERCEL"):
+        raise VegGuideError("尚未設定蔬食餐廳情報站的 Turso 資料庫（VEG_DATABASE_URL／VEG_AUTH_TOKEN）")
+    with platform_db(unscoped=True) as connection:
+        ensure_tables(connection)
+        yield connection
+
+
 def ensure_tables(conn):
     for sql in CREATE_SQL:
         run(conn, sql)
@@ -321,7 +351,7 @@ def options(conn):
 
 
 # ----------------------------------------------------------------- FastAPI
-def install_veg_restaurants(app, require_admin, get_db):
+def install_veg_restaurants(app, require_admin):
     from fastapi import Depends, HTTPException, Request
     from starlette.concurrency import run_in_threadpool
 
@@ -330,8 +360,7 @@ def install_veg_restaurants(app, require_admin, get_db):
         records = fetch_all()
         meta = {"updated_at": fetched_at, "total": len(records), "evaluation_year": EVALUATION_YEAR,
                 "updated_by": user.get("name", ""), "source": BASE_URL}
-        with get_db(unscoped=True) as conn:
-            ensure_tables(conn)
+        with get_veg_db() as conn:
             replace_all(conn, records, meta)
         return meta, records
 
@@ -350,12 +379,14 @@ def install_veg_restaurants(app, require_admin, get_db):
     @app.get("/api/admin/veg-restaurants")
     def veg_restaurant_list(request: Request, page: int = 1, page_size: int = 50, user: dict = Depends(require_admin)):
         filters = {key: request.query_params.get(key, "") for key in EXACT_FILTERS + TEXT_FILTERS}
-        with get_db(unscoped=True) as conn:
-            ensure_tables(conn)
-            meta = read_meta(conn)
-            result = query(conn, filters, page, page_size)
-            result["options"] = options(conn)
-            result["all_total"] = run(conn, "SELECT COUNT(*) FROM veg_restaurants").fetchone()[0]
+        try:
+            with get_veg_db() as conn:
+                meta = read_meta(conn)
+                result = query(conn, filters, page, page_size)
+                result["options"] = options(conn)
+                result["all_total"] = run(conn, "SELECT COUNT(*) FROM veg_restaurants").fetchone()[0]
+        except VegGuideError as error:
+            raise HTTPException(503, str(error))
         result.update({"updated_at": meta.get("updated_at"), "evaluation_year": EVALUATION_YEAR,
                        "star_labels": STAR_LABELS, "sources": {label: f"{BASE_URL}?page_id={STAR_PAGES[star]}"
                                                                for star, label in STAR_LABELS.items()}})
