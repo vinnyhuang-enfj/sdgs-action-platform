@@ -222,6 +222,13 @@ def forest_observer_page():
         return source.read()
 
 
+@app.get("/tools/veg", response_class=HTMLResponse)
+def vegetarian_restaurant_page():
+    """智慧工具箱：蔬食餐廳情報站（嵌入 sdgs-vegetarian-restaurant）。"""
+    with open(os.path.join(STATIC_DIR, "tools", "veg", "index.html"), encoding="utf-8") as source:
+        return source.read()
+
+
 @app.get("/api/center-actions")
 def get_center_actions():
     return list_actions()
