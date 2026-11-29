@@ -229,6 +229,13 @@ def vegetarian_restaurant_page():
         return source.read()
 
 
+@app.get("/tools/island", response_class=HTMLResponse)
+def sustainability_island_page():
+    """智慧工具箱：佛光永續島（嵌入 sdgs-sustainability-island）。"""
+    with open(os.path.join(STATIC_DIR, "tools", "island", "index.html"), encoding="utf-8") as source:
+        return source.read()
+
+
 @app.get("/api/center-actions")
 def get_center_actions():
     return list_actions()
