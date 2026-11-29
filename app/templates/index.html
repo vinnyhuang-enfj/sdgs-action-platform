@@ -660,6 +660,58 @@
             class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🎮</span> SDGs地球保衛戰</button>
           <button type="button" data-admin-subtab="forest" onclick="switchAdminSubTab('forest')"
             class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🌲</span> 森林生態觀察儀</button>
+          <button type="button" data-admin-subtab="veg" onclick="switchAdminSubTab('veg')"
+            class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"><span>🥗</span> 蔬食餐廳情報站</button>
+        </div>
+      </div>
+
+      <!-- 蔬食餐廳情報站：綠．蔬食評鑑餐廳（綠・蔬食評鑑指南 2025 年度） -->
+      <div id="adminSubPane_veg" class="admin-subpane hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h3 class="text-lg font-extrabold text-[#123b36] flex items-center gap-2"><span>🥗</span> 蔬食餐廳情報站</h3>
+        <p class="text-xs text-slate-500 mt-1">整理蔬食餐廳資訊，作為活動聚餐與蔬食推廣參考。</p>
+        <div class="mt-5 flex flex-wrap gap-2 border-b border-slate-200" role="tablist" aria-label="蔬食餐廳情報站">
+          <button type="button" role="tab" id="vegTab_guide" aria-selected="true" class="ci-admin-tab px-4 py-2 text-sm font-bold rounded-t-xl">🌿 綠．蔬食評鑑餐廳</button>
+        </div>
+        <div role="tabpanel" aria-labelledby="vegTab_guide" class="pt-5">
+          <p class="text-xs text-slate-500">資料來源：財團法人綠色公益基金會《綠．蔬食評鑑指南》2025 年度評鑑餐廳（
+            <a href="https://ipuregreen.org/veg/?page_id=1940" target="_blank" rel="noopener" class="text-emerald-700 underline">三星</a>、
+            <a href="https://ipuregreen.org/veg/?page_id=1956" target="_blank" rel="noopener" class="text-emerald-700 underline">二星</a>、
+            <a href="https://ipuregreen.org/veg/?page_id=1972" target="_blank" rel="noopener" class="text-emerald-700 underline">一星</a>）。網站未提供料理類別，「類別」依店名與簡介自動分類。</p>
+          <div class="mt-4 flex flex-wrap items-center gap-4">
+            <button type="button" id="vegSyncBtn" onclick="VegRestaurants.sync()"
+              class="px-5 py-2.5 rounded-xl border-2 border-slate-700 bg-white text-slate-800 text-sm font-extrabold hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-60">批次下載</button>
+            <div class="text-sm text-slate-700">更新日期：<strong id="vegUpdatedAt" class="font-mono">尚未下載</strong></div>
+            <div id="vegStatus" class="text-xs text-slate-500" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="mt-5 rounded-2xl border border-slate-200 p-4 sm:p-5">
+            <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-3 items-end" onsubmit="event.preventDefault(); VegRestaurants.search(1);">
+              <label class="text-xs font-bold text-slate-600">星級<select id="vegF_star" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"><option value="">全部</option></select></label>
+              <label class="text-xs font-bold text-slate-600">店名<input id="vegF_name" type="search" placeholder="店名關鍵字" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"></label>
+              <label class="text-xs font-bold text-slate-600">類別<select id="vegF_category" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"><option value="">全部</option></select></label>
+              <label class="text-xs font-bold text-slate-600">縣市<select id="vegF_city" onchange="VegRestaurants.cityChanged()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"><option value="">全部</option></select></label>
+              <label class="text-xs font-bold text-slate-600">地區<select id="vegF_district" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"><option value="">全部</option></select></label>
+              <label class="text-xs font-bold text-slate-600">地址<input id="vegF_address" type="search" placeholder="路名、門牌" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"></label>
+              <label class="text-xs font-bold text-slate-600">電話<input id="vegF_phone" type="search" placeholder="例如 02-2775" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"></label>
+              <label class="text-xs font-bold text-slate-600">簡介<input id="vegF_description" type="search" placeholder="簡介關鍵字" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"></label>
+              <label class="text-xs font-bold text-slate-600">評鑑年度<select id="vegF_evaluation_year" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-full mt-1"><option value="">全部</option></select></label>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 cursor-pointer">查詢</button>
+                <button type="button" onclick="VegRestaurants.reset()" class="flex-1 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 cursor-pointer">清除條件</button>
+              </div>
+            </form>
+
+            <p class="mt-4 text-sm font-bold text-slate-700">評鑑餐廳數量：<span id="vegCount">0</span> 間</p>
+            <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full min-w-[1280px] text-sm">
+                <thead class="bg-slate-100 text-slate-700 text-xs">
+                  <tr><th class="px-3 py-2.5 text-left">星級</th><th class="px-3 py-2.5 text-left">店名</th><th class="px-3 py-2.5 text-left">類別</th><th class="px-3 py-2.5 text-left">縣市</th><th class="px-3 py-2.5 text-left">地區</th><th class="px-3 py-2.5 text-left">地址</th><th class="px-3 py-2.5 text-left">電話</th><th class="px-3 py-2.5 text-left">簡介</th><th class="px-3 py-2.5 text-center whitespace-nowrap">評鑑年度</th></tr>
+                </thead>
+                <tbody id="vegRows"><tr><td colspan="9" class="px-3 py-10 text-center text-slate-400">載入中…</td></tr></tbody>
+              </table>
+            </div>
+            <div id="vegPager" class="mt-3 flex items-center justify-between text-xs text-slate-600"></div>
+          </div>
         </div>
       </div>
 
@@ -1669,11 +1721,12 @@
 
   <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
-  <script src="/static/js/app.js?v=20261129_fa1"></script>
+  <script src="/static/js/app.js?v=20261129_veg1"></script>
   <script src="/static/js/nsp.js?v=20261128_preview_instructor"></script>
   <script src="/static/js/carbon-factors.js?v=20261128_cfp2"></script>
   <script src="/static/js/carbon-inventory.js?v=20261128_ci1"></script>
   <script src="/static/js/forest-admin.js?v=20261129_fa2"></script>
+  <script src="/static/js/veg-restaurants.js?v=20261129_veg1"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
   <script src="/static/js/viewer-guard.js?v=20261128_viewer5"></script>
 </body>

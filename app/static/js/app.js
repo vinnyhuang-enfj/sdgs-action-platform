@@ -1929,6 +1929,7 @@ window.switchAdminSubTab = function(subTab) {
   if (subTab === "carbon_factors") window.CarbonFactors?.load();
   if (subTab === "carbon_scores") window.CarbonInventory?.admin();
   if (subTab === "forest") window.ForestAdmin?.open();
+  if (subTab === "veg") window.VegRestaurants?.open();
 };
 
 async function loadAttendanceAdmin() {
