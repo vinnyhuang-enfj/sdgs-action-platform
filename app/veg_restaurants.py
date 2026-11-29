@@ -339,12 +339,15 @@ def query(conn, filters, page=1, page_size=50):
 
 def options(conn):
     rows = run(conn, "SELECT star, category, city, district, evaluation_year FROM veg_restaurants").fetchall()
-    districts = {}
-    for row in rows:
+    districts, counts = {}, {}
+    for row in rows:  # Turso 資料列一律用索引取值
+        if row[1]:
+            counts[row[1]] = counts.get(row[1], 0) + 1
         if row[2] and row[3]:
             districts.setdefault(row[2], set()).add(row[3])
     return {"stars": sorted({r[0] for r in rows}, reverse=True),
-            "categories": sorted({r[1] for r in rows if r[1]}),
+            # 類別選單依餐廳數由多到少排列，並附上各類別的間數
+            "categories": sorted(counts, key=lambda c: (-counts[c], c)), "category_counts": counts,
             "cities": sorted({r[2] for r in rows if r[2]}),
             "districts": {city: sorted(values) for city, values in sorted(districts.items())},
             "years": sorted({r[4] for r in rows if r[4]}, reverse=True)}

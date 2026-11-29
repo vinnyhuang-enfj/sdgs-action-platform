@@ -57,7 +57,8 @@
   function renderOptions(options) {
     ui.options = options;
     fillSelect(field("star"), options.stars, (s) => `${STAR[s] || s}餐廳`);
-    fillSelect(field("category"), options.categories);
+    const counts = options.category_counts || {};
+    fillSelect(field("category"), options.categories, (c) => (counts[c] ? `${c}（${counts[c]} 間）` : c));
     fillSelect(field("city"), options.cities);
     fillSelect(field("evaluation_year"), options.years, (y) => `${y} 年`);
     syncDistricts();

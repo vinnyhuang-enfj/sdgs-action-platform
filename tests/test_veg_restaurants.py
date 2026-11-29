@@ -151,6 +151,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual((data["total"], data["all_total"]), (4, 4))
         self.assertTrue(data["updated_at"])
         self.assertEqual(data["options"]["cities"], ["台中市", "台北市", "新竹縣"])
+        counts = data["options"]["category_counts"]
+        self.assertEqual(sum(counts.values()), 4)
+        self.assertEqual(data["options"]["categories"], sorted(counts, key=lambda c: (-counts[c], c)))
         self.assertEqual(data["options"]["districts"]["台北市"], ["大安區"])
         q = lambda **kw: self.client.get("/api/admin/veg-restaurants", params=kw, headers=self.admin).json()
         self.assertEqual([i["name"] for i in q(star=1, city="台北市")["items"]], ["Chao・炒炒蔬食熱炒"])
