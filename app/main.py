@@ -194,6 +194,8 @@ from app.forest_content import install_forest_content
 install_forest_content(app, require_admin, STAFF_ROLES)
 from app.veg_restaurants import install_veg_restaurants
 install_veg_restaurants(app, require_admin)
+from app.veg_taiwan import install_veg_taiwan
+install_veg_taiwan(app, require_admin)
 
 
 @app.api_route("/api/matching-admin/{path:path}", methods=["GET", "PUT", "DELETE"])

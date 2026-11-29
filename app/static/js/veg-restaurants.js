@@ -27,7 +27,18 @@
 
   function open() {
     $("vegSyncBtn").classList.toggle("hidden", !["admin", "teacher"].includes(state.user?.role));
-    search(ui.loaded ? ui.page : 1);
+    tab(ui.tab || "guide");
+  }
+
+  // 頁籤：綠．蔬食評鑑餐廳／全台蔬食餐廳
+  function tab(name) {
+    ui.tab = name;
+    ["guide", "taiwan"].forEach((t) => {
+      $(`vegPane_${t}`).classList.toggle("hidden", t !== name);
+      $(`vegTab_${t}`).setAttribute("aria-selected", String(t === name));
+    });
+    if (name === "taiwan") window.VegTaiwan?.open();
+    else search(ui.loaded ? ui.page : 1);
   }
 
   function fillSelect(select, values, label = (v) => v) {
@@ -121,5 +132,5 @@
     }
   }
 
-  window.VegRestaurants = { open, search, reset, sync, cityChanged: syncDistricts };
+  window.VegRestaurants = { open, tab, search, reset, sync, cityChanged: syncDistricts };
 })();
