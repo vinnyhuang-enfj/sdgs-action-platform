@@ -157,9 +157,11 @@ class ForestLearningTests(unittest.TestCase):
         self.assertEqual(listing["total"], 1)
         row = listing["items"][0]
         self.assertEqual((row["student_name"], row["unit_name"], row["plant_count"], row["progress_pct"]), ("沈先生", "佛光大學", 12, 80))
+        self.assertEqual(row["seq"], 1)
         self.assertEqual(self.client.get("/api/admin/forest/worksheets?q=不存在", headers=self.admin).json()["total"], 0)
         detail = self.client.get(f"/api/admin/forest/worksheets/{row['id']}", headers=self.viewer).json()
         self.assertEqual(detail["passed"]["quiz_passed"], ["q1", "q2", "q3"])
+        self.assertEqual(detail["worksheet"]["seq"], 1)
         self.assertEqual(detail["worksheet"]["obs_disappear_reason"], "e")
         self.assertEqual(detail["events"][0]["action"], "wrong")
         self.assertEqual(len(detail["content"]["plants"]), 12)

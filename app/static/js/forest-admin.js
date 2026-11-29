@@ -311,7 +311,7 @@
   }
 
   // ------------------------------------------------------------------ 實地觀察單
-  const wsNo = (id) => `FO-${String(id).padStart(4, "0")}`;
+  const wsNo = (row) => String(row.seq ?? row.id);  // 同一學年度依送出先後從 1 開始編號
   const ratio = (a, b) => `${a ?? 0} / ${b ?? 0}`;
 
   async function search(page = 1) {
@@ -324,7 +324,7 @@
       $("faWsSummary").textContent = `已送出成果證書的實地觀察單：${data.total} 份`;
       tbody.innerHTML = data.items.length ? data.items.map((r) => `
         <tr class="border-t border-slate-100 hover:bg-slate-50">
-          <td class="px-3 py-2 font-mono text-xs text-slate-600 whitespace-nowrap">${wsNo(r.id)}</td>
+          <td class="px-3 py-2 font-bold text-slate-700">${wsNo(r)}</td>
           <td class="px-3 py-2 font-bold text-slate-800 whitespace-nowrap">${esc(r.student_name || r.user_name)}</td>
           <td class="px-3 py-2">${esc([r.unit_code && r.unit_code !== "-" ? r.unit_code : "", r.unit_name].filter(Boolean).join(" ") || "—")}</td>
           <td class="px-3 py-2 whitespace-nowrap">${esc(r.observe_date)}</td>
@@ -358,17 +358,18 @@
   }
 
   async function detail(id) {
-    $("faDetailTitle").textContent = `實地觀察單 ${wsNo(id)}`;
+    $("faDetailTitle").textContent = "實地觀察單";
     $("faDetailBody").innerHTML = '<p class="text-center text-slate-400 py-10">載入中…</p>';
     $("faDetailModal").classList.remove("hidden");
     try {
       const data = await api(`/admin/forest/worksheets/${id}`);
       const ws = data.worksheet, passed = data.passed, content = data.content;
+      $("faDetailTitle").textContent = `實地觀察單 編號 ${wsNo(ws)}`;
       const has = (list, key) => (list || []).map(String).includes(String(key));
       const byModule = (module) => data.events.filter((e) => e.module === module);
 
       const info = `<dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        ${[["編號", wsNo(ws.id)], ["學員姓名", ws.student_name || ws.user_name], ["分會單位", [ws.unit_code && ws.unit_code !== "-" ? ws.unit_code : "", ws.unit_name].filter(Boolean).join(" ") || "—"],
+        ${[["編號", wsNo(ws)], ["學員姓名", ws.student_name || ws.user_name], ["分會單位", [ws.unit_code && ws.unit_code !== "-" ? ws.unit_code : "", ws.unit_name].filter(Boolean).join(" ") || "—"],
            ["觀察日期", ws.observe_date], ["探索進度", `${ws.progress_pct}%`], ["成果證書", `${ws.certificate_count} 次`],
            ["第一次送出", ws.created_at || "—"], ["最後送出", ws.updated_at || "—"]]
           .map(([k, v]) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><dt class="text-xs text-slate-500">${k}</dt><dd class="font-bold text-slate-900 mt-0.5">${esc(v)}</dd></div>`).join("")}

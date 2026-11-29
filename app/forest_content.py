@@ -25,6 +25,9 @@ KINDS = {
     "plant": {"table": "forest_plants", "prefix": "p", "label": "植物"},
     "sdg": {"table": "forest_sdg_pairs", "prefix": "sdg-", "label": "SDGs 配對組"},
 }
+# 編號：同一學年度依第一次送出的先後，從 1 開始編
+SEQ_SQL = ("(SELECT COUNT(*) FROM forest_worksheets AS w2 WHERE w2.academic_year_id = forest_worksheets.academic_year_id "
+           "AND w2.id <= forest_worksheets.id)")
 MAX_IMAGE_CHARS = 400_000  # 前端已縮成約 360px 的 JPEG，通常 20～60 KB
 
 CREATE_SQL = (
@@ -375,7 +378,7 @@ def install_forest_content(app, require_admin, staff_roles):
                     args += [f"%{keyword}%"] * 4
                 clause = " WHERE " + " AND ".join(where)
                 total = int(dict(run(conn, f"SELECT COUNT(*) AS c FROM forest_worksheets{clause}", args).fetchone())["c"] or 0)
-                rows = run(conn, f"SELECT id, user_id, account_type, student_name, user_name, unit_code, unit_name, observe_date, "
+                rows = run(conn, f"SELECT id, {SEQ_SQL} AS seq, user_id, account_type, student_name, user_name, unit_code, unit_name, observe_date, "
                                  f"quiz_count, quiz_total, plant_count, plant_total, sdg_count, sdg_total, progress_pct, "
                                  f"certificate_count, created_at, updated_at FROM forest_worksheets{clause} "
                                  f"ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
@@ -401,7 +404,8 @@ def install_forest_content(app, require_admin, staff_roles):
         def handler():
             with get_forest_db() as conn:
                 ensure_content(conn, conn_key(conn))
-                row = run(conn, "SELECT * FROM forest_worksheets WHERE id = ? AND academic_year_id = ?", (worksheet_id, year)).fetchone()
+                row = run(conn, f"SELECT *, {SEQ_SQL} AS seq FROM forest_worksheets WHERE id = ? AND academic_year_id = ?",
+                          (worksheet_id, year)).fetchone()
                 if not row:
                     raise LookupError
                 ws = dict(row)
