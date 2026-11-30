@@ -232,7 +232,8 @@ def vegetarian_restaurant_page():
 @app.get("/api/auth/demo-login")
 def demo_login_prefill():
     """評審測試用：學員登入視窗自動帶入的帳號密碼（由 Vercel 環境變數提供，未設定時回傳空字串）。"""
-    return {"account": os.getenv("DEMO_STUDENT_ACCOUNT", ""), "password": os.getenv("DEMO_STUDENT_PASSWORD", "")}
+    return {"account": os.getenv("DEMO_STUDENT_ACCOUNT", ""), "password": os.getenv("DEMO_STUDENT_PASSWORD", ""),
+            "admin_account": os.getenv("DEMO_ADMIN_ACCOUNT", ""), "admin_password": os.getenv("DEMO_ADMIN_PASSWORD", "")}
 
 
 @app.get("/tools/island", response_class=HTMLResponse)
