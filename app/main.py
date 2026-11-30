@@ -229,6 +229,12 @@ def vegetarian_restaurant_page():
         return source.read()
 
 
+@app.get("/api/auth/demo-login")
+def demo_login_prefill():
+    """評審測試用：學員登入視窗自動帶入的帳號密碼（由 Vercel 環境變數提供，未設定時回傳空字串）。"""
+    return {"account": os.getenv("DEMO_STUDENT_ACCOUNT", ""), "password": os.getenv("DEMO_STUDENT_PASSWORD", "")}
+
+
 @app.get("/tools/island", response_class=HTMLResponse)
 def sustainability_island_page():
     """智慧工具箱：佛光永續島（嵌入 sdgs-sustainability-island）。"""

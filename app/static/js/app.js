@@ -462,6 +462,23 @@ function showLoginModal(show) {
     if (show) modal.classList.remove("hidden");
     else modal.classList.add("hidden");
   }
+  if (show) prefillDemoLogin();
+}
+
+// 評審測試：學員登入視窗自動帶入測試帳號密碼（值來自伺服器環境變數）
+let demoLoginCache = null;
+async function prefillDemoLogin() {
+  const acc = document.getElementById("loginAccount");
+  const pwd = document.getElementById("loginPassword");
+  if (!acc || !pwd || acc.value || pwd.value) return;
+  try {
+    if (!demoLoginCache) {
+      const res = await fetch("/api/auth/demo-login", { cache: "no-store" });
+      demoLoginCache = res.ok ? await res.json() : {};
+    }
+    if (demoLoginCache.account && !acc.value) acc.value = demoLoginCache.account;
+    if (demoLoginCache.password && !pwd.value) pwd.value = demoLoginCache.password;
+  } catch (e) { /* 取不到就維持空白，由使用者自行輸入 */ }
 }
 
 function updateUserUI() {
