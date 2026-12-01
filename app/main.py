@@ -124,6 +124,48 @@ def healthz():
     }
 
 
+ORIGINAL_ROLE_URL = re.compile(r"libsql://sdgs-role-permission-vinnyhuang-enfj\.aws-ap-northeast-1\.turso\.io")
+
+
+@app.get("/healthz/role-original", response_class=HTMLResponse)
+def role_original_health():
+    """暫時改用分支期間，檢查原本的 sdgs-role-permission 是否已恢復正常速度（只做 SELECT 1，不讀任何資料）。"""
+    import requests
+    url = os.getenv("ROLE_ORIGINAL_DATABASE_URL", "").strip()
+    token = os.getenv("ROLE_ORIGINAL_AUTH_TOKEN", "").strip()
+    elapsed, verdict, color, note = None, "尚未設定", "#6b7280", "伺服器尚未設定原資料庫的連線資訊。"
+    if url and token and ORIGINAL_ROLE_URL.fullmatch(url):
+        started = time.monotonic()
+        try:
+            response = requests.post("https://" + url[len("libsql://"):] + "/v2/pipeline",
+                headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+                json={"requests": [{"type": "execute", "stmt": {"sql": "SELECT 1"}}, {"type": "close"}]},
+                timeout=(3, 20))
+            elapsed = round((time.monotonic() - started) * 1000)
+            ok = response.ok and response.json().get("results", [{}])[0].get("type") == "ok"
+        except Exception:
+            elapsed, ok = round((time.monotonic() - started) * 1000), False
+        if ok and elapsed < 1500:
+            verdict, color, note = "已恢復", "#157a3b", "回應速度正常，可以準備改回原資料庫（改回前請先通知管理者搬移資料）。"
+        elif ok:
+            verdict, color, note = "仍然偏慢", "#c27c0e", "可以連線，但回應太慢，登入仍會逾時，請稍後再看。"
+        else:
+            verdict, color, note = "尚未恢復", "#c0392b", "連線失敗或逾時，請稍後再看。"
+    now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+    ms = f"{elapsed:,} 毫秒" if elapsed is not None else "—"
+    html = f"""<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60">
+<title>原帳號資料庫狀態｜佛光永續學院</title>
+<style>body{{font-family:"Chiron GoRound TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#eef7ef;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;color:#1c3629}}
+.card{{background:#fff;border-radius:20px;padding:32px 36px;max-width:520px;width:calc(100% - 40px);box-shadow:0 10px 30px #154c3914}}
+h1{{font-size:1.2rem;margin:0 0 18px}}.v{{font-size:2.4rem;font-weight:900;color:{color};margin:6px 0}}
+.row{{display:flex;justify-content:space-between;border-top:1px solid #e5ece7;padding:10px 0;font-size:.95rem}}small{{color:#5b7466}}</style></head>
+<body><main class="card"><h1>原帳號資料庫 sdgs-role-permission</h1><div class="v">{verdict}</div><p>{note}</p>
+<div class="row"><span>回應時間</span><b>{ms}</b></div><div class="row"><span>正常標準</span><span>1,500 毫秒以內</span></div>
+<div class="row"><span>檢查時間（台灣）</span><span>{now}</span></div><small>此頁每 60 秒自動重新檢查。網站目前使用分支資料庫 sdgs-role-permission-2，登入不受影響。</small></main></body></html>"""
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
