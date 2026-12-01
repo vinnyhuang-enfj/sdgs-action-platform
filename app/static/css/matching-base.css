@@ -89,7 +89,7 @@ header {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   border: none;
   transition: all 0.2s ease;
@@ -247,7 +247,7 @@ main {
 .form-group label {
   display: block;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #334155;
   margin-bottom: 0.35rem;
 }
@@ -288,7 +288,7 @@ main {
   font-size: 0.75rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 700;
 }
 .status-value {
   font-size: 1.5rem;
@@ -328,7 +328,7 @@ main {
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.75rem;
   background: #e2e8f0;
   color: #334155;
@@ -336,7 +336,7 @@ main {
 
 .question-text {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.7;
   color: #0f172a;
   margin-bottom: 0.75rem;
@@ -559,7 +559,7 @@ table.data-table th, table.data-table td {
 table.data-table th {
   background: #f8fafc;
   color: #475569;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 table.data-table tr:hover {
@@ -657,7 +657,7 @@ footer {
   padding: 0.3rem 0.65rem;
   border-radius: 0.35rem;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 .handbook-filter-btn.active {
@@ -697,7 +697,7 @@ footer {
   border-radius: 9999px;
   background: #f1f5f9;
   color: #475569;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .handbook-section-title {
@@ -799,7 +799,7 @@ footer {
   border: none;
   padding: 0.65rem 1.1rem;
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #64748b;
   cursor: pointer;
   border-bottom: 3px solid transparent;
@@ -862,7 +862,7 @@ footer {
   border: none;
   padding: 0.6rem 1.1rem;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #64748b;
   cursor: pointer;
   border-bottom: 3px solid transparent;

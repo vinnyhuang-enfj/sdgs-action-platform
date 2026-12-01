@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap');
 
 :root {
   --layout-max: 1840px;
@@ -35,7 +36,7 @@
 [data-module="analysis"] { --module-color: var(--ds-blue); --module-ink: var(--ds-blue-ink); }
 [data-module="carbon"] { --module-color: var(--ds-teal); --module-ink: var(--ds-teal-ink); }
 [data-module="food"] { --module-color: var(--ds-grass); --module-ink: var(--ds-grass-ink); }
-.sdgs-shell { font-family: 'Noto Sans TC', sans-serif; background: var(--ds-bg); color: var(--ds-text); line-height: 1.65; }
+.sdgs-shell { font-family: var(--font-rounded); background: var(--ds-bg); color: var(--ds-text); line-height: 1.65; }
 .sdgs-shell *, .sdgs-shell *::before, .sdgs-shell *::after { box-sizing: border-box; }
 .sdgs-shell button, .sdgs-shell input, .sdgs-shell select, .sdgs-shell textarea { font-family: inherit; }
 .sdgs-shell button, .sdgs-shell a, .sdgs-shell input, .sdgs-shell select, .sdgs-shell textarea { touch-action: manipulation; }
@@ -82,7 +83,7 @@ body:has(#tabPane_admin:not(.hidden) #adminSubPane_attendance:not(.hidden)) > .p
 .eyebrow { font-size: 12px; color: var(--ds-green-ink); font-weight: 700; letter-spacing: .09em; }
 .hero-copy h2 { font-size: clamp(23px, 2.05vw, 33px); font-weight: 900; color: #102f2e; line-height: 1.5; margin: 9px 0; letter-spacing: -.02em; }
 .hero-copy > p { font-size: 15px; color: #285a53; margin: 4px 0 10px; }
-.hero-caption { font-size: 10px; font-weight: 500; color: #526176; }
+.hero-caption { font-size: 10px; font-weight: 400; color: #526176; }
 .home-note { padding: 23px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg,white,#f2fcf7); }
 .note-leaf { font-size: 28px; }
 .home-note h3 { font-size: 15px; font-weight: 800; margin: 10px 0; }
@@ -290,7 +291,7 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 .platform-brand strong { color: var(--ds-text); }
 .platform-brand small { font-size: 13px; letter-spacing: 0; }
 .platform-nav-inner { gap: 4px; }
-.platform-nav a, .platform-nav button { height: 48px; min-height: 48px; padding: 8px 10px; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.platform-nav a, .platform-nav button { height: 48px; min-height: 48px; padding: 8px 10px; white-space: nowrap; font-size: 14px; font-weight: 700; }
 .platform-nav [aria-current], .platform-nav [aria-current]:hover { background: var(--ds-green-ink); }
 .platform-account { min-width: 0; }
 .ui-account-frame { width: 420px; max-width: 100%; height: 58px; border: 0; display: block; color-scheme: light; }
@@ -306,15 +307,15 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 .secondary-button { background: white; border: 1px solid var(--ds-border); color: var(--ds-text); }
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 10px; font: 600 14px/1.5 'Noto Sans TC',sans-serif; text-decoration: none; cursor: pointer; }
 .primary-button:hover { background: var(--accent-hover); }
-.status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
-.form-field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+.form-field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .data-table { width: 100%; }
 .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .sdgs-shell .rounded-3xl, .sdgs-shell .rounded-2xl { border-radius: var(--ds-radius); }
-.sdgs-shell label { font-size: 14px; font-weight: 600; }
-.sdgs-shell button, .sdgs-shell .btn { font-weight: 600; }
-.sdgs-shell .ds-button { font-weight: 600; background: var(--ds-green-ink); }
+.sdgs-shell label { font-size: 14px; font-weight: 700; }
+.sdgs-shell button, .sdgs-shell .btn { font-weight: 700; }
+.sdgs-shell .ds-button { font-weight: 700; background: var(--ds-green-ink); }
 .sdgs-shell .ds-button-secondary { background: #f4f7f8; color: var(--ds-text); border-color: var(--ds-border); }
 .sdgs-shell .ds-button:disabled { background: #edf2ef; color: var(--ds-muted); }
 .sdgs-shell input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), .sdgs-shell select { min-height: 44px; font-size: 16px; }
@@ -354,7 +355,7 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 .game-platform .mode-card { min-width: 0; min-height: 250px; border-radius: 16px; border-color: var(--ds-border); text-align: left; padding: 12px; }
 .game-platform .mode-card.selected { background: var(--ds-soft); border-color: var(--ds-green-ink); box-shadow: 0 0 0 1px var(--ds-green-ink); }
 .game-platform .mode-card .mode-icon { display: grid; place-items: center; width: 100%; height: 82px; border-radius: 12px; background: linear-gradient(135deg,#eaf7ef,#f0f9fc); font-size: 42px; }
-.game-platform .mode-card h3 { white-space: normal; font-size: 18px; font-weight: 600; }
+.game-platform .mode-card h3 { white-space: normal; font-size: 18px; font-weight: 700; }
 .game-platform .mode-card p { font-size: 14px; line-height: 1.6; }
 .game-platform #view-welcome > .card-welcome > h3 { padding: 0 24px; font-size: 20px !important; }
 .game-platform .sdg-rainbow-bar { display: none; }
@@ -418,7 +419,7 @@ body.sdgs-shell { margin: 0; font-size: 16px; }
 .course-stats .stat-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--ds-soft); font-size: 28px; flex-shrink: 0; }
 .course-stats .stat-value { font-size: 32px; font-weight: 700; }
 .course-card { min-height: 160px; background: white; border-color: var(--ds-border); }
-.course-card h3 { font-size: 18px; font-weight: 600; }
+.course-card h3 { font-size: 18px; font-weight: 700; }
 .course-list > div:first-child { flex-wrap: wrap; gap: 12px; }
 @media(max-width:900px) { .platform-header-host { position: relative; } .course-stats > div { gap: 12px; padding: 20px; } }
 @media(max-width:600px) { .course-welcome { padding-bottom: 140px; background-size: auto 170px; background-position: right bottom; background-color: #f3fcf8; } .course-welcome > div { max-width: 100%; } .course-stats > div { gap: 10px; padding: 16px; } .course-stats .stat-icon { width: 36px; height: 36px; font-size: 22px; } .course-list { padding: 16px; } }
@@ -434,7 +435,7 @@ html { scrollbar-width: thin; }
 .platform-account > .account-avatar { display:grid; }
 #tabPane_admin > .page-header > div:first-child { width:100%; }
 .course-list h2 { font-size:20px; font-weight:700; }
-.laba-platform .tool-page-header .tool-return { color:var(--ds-green-ink); font-weight:600; }
+.laba-platform .tool-page-header .tool-return { color:var(--ds-green-ink); font-weight: 700; }
 @media(max-width:600px) {
  .course-welcome.page-header { background:linear-gradient(#f3fcf8 0 70%,#f3fcf800 80%),url('/static/images/course-community.png') right bottom / auto 150px no-repeat; padding-bottom:160px; }
  .course-welcome > div { max-width:100%; }
@@ -444,3 +445,17 @@ html { scrollbar-width: thin; }
 }
 
 .game-platform footer.platform-footer { padding-inline:0; max-width:none; width:100%; }
+
+
+/* ===== 全站統一字型規範（2026-12-01）：昭源環方 Chiron GoRound TC =====
+   標題 700–900（h1/h2 = 900、h3–h6 = 700）・內文 400・說明文字 300。
+   昭源環方缺字時自動改用思源黑體（Noto Sans TC）顯示，不會出現空白方框。 */
+:root { --font-rounded: 'Chiron GoRound TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'; }
+html, body { font-family: var(--font-rounded) !important; }
+body { font-weight: 400; }
+body *:not(code):not(pre):not(kbd):not(samp) { font-family: var(--font-rounded) !important; }
+body h1, body h2 { font-weight: 900 !important; }
+body h3, body h4, body h5, body h6 { font-weight: 700 !important; }
+body .font-light, body .font-normal, body .font-medium { font-weight: 400 !important; }
+body .font-semibold { font-weight: 700 !important; }
+body small:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body figcaption, body caption, body .text-xs:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body [class*="text-[10px]"]:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body [class*="text-[11px]"]:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) { font-weight: 300; }
