@@ -82,6 +82,7 @@ async def database_unavailable(request: Request, error: DatabaseUnavailable):
     return JSONResponse(status_code=503, headers={"Retry-After": "2", "Cache-Control": "no-store"}, content={
         "detail": "系統暫時忙碌，請稍候再試。", "code": "DATABASE_UNAVAILABLE",
         "request_id": request.state.request_id,
+        "dependency": error.dependency, "reason": error.reason,
     })
 
 
