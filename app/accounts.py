@@ -1,5 +1,6 @@
 """Dedicated identity database; activity records stay in the module database."""
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from app.database import get_db, TursoConnection
@@ -22,7 +23,8 @@ def get_accounts_db():
     if bool(url) != bool(token):
         raise RuntimeError("請同時設定 ROLE_DATABASE_URL 與 ROLE_AUTH_TOKEN")
     if url:
-        if url != "libsql://sdgs-role-permission-vinnyhuang-enfj.aws-ap-northeast-1.turso.io":
+        # 允許 sdgs-role-permission 本身或其分支（例如 sdgs-role-permission-2，暫時備援用）
+        if not re.fullmatch(r"libsql://sdgs-role-permission(-[a-z0-9]+)?-vinnyhuang-enfj\.aws-ap-northeast-1\.turso\.io", url):
             raise RuntimeError("帳號資料必須使用 sdgs-role-permission")
         connection = TursoConnection(url, token)
     else:
