@@ -78,3 +78,9 @@
 @media (max-height: 500px) and (max-width: 1100px) {
   .sdgs-shell [id$="Modal"].fixed { align-items: flex-start; }
 }
+
+/* RWD fix 2026-12-01: keep screen-reader-only text inside the viewport.
+   Absolutely positioned .sr-only spans inside wide scrollable tables (e.g. carbon inventory)
+   escaped the overflow container and widened the page to ~1300px on phones. */
+.sr-only { left: 0; top: 0; }
+.overflow-x-auto { max-width: 100%; }
