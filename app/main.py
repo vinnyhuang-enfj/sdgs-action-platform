@@ -1392,6 +1392,8 @@ VIEWER_EXPORT_PATH = re.compile(r"export|sample|\.xlsx$|\.csv$|\.docx?$", re.IGN
 
 # 系統檢視員看到的學員資料一律遮罩（管理員名單與自己的帳號資訊除外；課程登錄頁由該模組自行遮罩）
 VIEWER_MASK_SKIP = ("/api/auth/", "/api/admin/staff")
+# 蔬食餐廳情報站：店名為公開商家名稱，系統檢視員不遮罩（電話等仍照常遮罩）
+VIEWER_UNMASK_NAME_PATHS = ("/api/admin/veg-restaurants", "/api/admin/veg-taiwan")
 
 
 def _request_token(request: Request):
@@ -1432,7 +1434,8 @@ async def viewer_read_only(request: Request, call_next):
         return response
     body = b"".join([chunk async for chunk in response.body_iterator])
     try:
-        masked = json.dumps(mask_data(json.loads(body)), ensure_ascii=False).encode("utf-8")
+        skip = ("name",) if path.startswith(VIEWER_UNMASK_NAME_PATHS) else ()
+        masked = json.dumps(mask_data(json.loads(body), skip), ensure_ascii=False).encode("utf-8")
     except ValueError:
         masked = body
     headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "etag")}
