@@ -1,3 +1,5 @@
+// Security: escape player-supplied data (nickname, organization…) before inserting into HTML.
+const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AdminApp = {
   token: localStorage.getItem("sdgs_admin_token") || null,
 
@@ -134,7 +136,7 @@ const AdminApp = {
               <strong style="color:#991b1b;">細項 ${item.code} (${item.goal_name})</strong>
               <span style="color:#dc2626; font-weight:700;">累計答錯 ${item.wrong_count} 次</span>
             </div>
-            <p style="font-size:0.8rem; color:#475569; margin-top:4px;">${item.description}</p>
+            <p style="font-size:0.8rem; color:#475569; margin-top:4px;">${escapeHtml(item.description)}</p>
           </div>
         `).join("");
       } else {
@@ -149,7 +151,7 @@ const AdminApp = {
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:0.75rem; border-radius:6px; border:1px solid #e2e8f0;">
               <div>
-                <span class="badge-mode">${modeName}</span>
+                <span class="badge-mode">${escapeHtml(modeName)}</span>
                 <span style="font-size:0.85rem; margin-left:0.5rem; color:#334155;">平均得分: <strong>${Math.round(item.avg_score)}</strong></span>
               </div>
               <strong style="font-size:1rem; color:#15803d;">${item.count} 次遊玩</strong>
@@ -223,22 +225,22 @@ const AdminApp = {
 
       tbody.innerHTML = data.items.map((item, idx) => `
         <tr>
-          <td><strong>#${item.id}</strong></td>
+          <td><strong>#${escapeHtml(item.id)}</strong></td>
           <td>
             <div style="display:flex; align-items:center; gap:0.35rem;">
-              <span>${item.avatar || '🌱'}</span>
-              <strong>${item.nickname}</strong>
+              <span>${escapeHtml(item.avatar || '🌱')}</span>
+              <strong>${escapeHtml(item.nickname)}</strong>
             </div>
           </td>
-          <td>${item.organization || "-"}</td>
-          <td><span class="badge-mode">${this.MODE_NAMES[item.mode] || item.mode}</span></td>
-          <td><strong style="color:#10b981; font-size:1rem;">${item.total_score}</strong></td>
+          <td>${escapeHtml(item.organization || "-")}</td>
+          <td><span class="badge-mode">${escapeHtml(this.MODE_NAMES[item.mode] || item.mode)}</span></td>
+          <td><strong style="color:#10b981; font-size:1rem;">${escapeHtml(item.total_score)}</strong></td>
           <td>${Math.round(item.correct_count * 100 / (item.total_questions || 1))}%</td>
-          <td>🔥 ${item.combo_max}</td>
-          <td>${item.time_taken_seconds}s</td>
-          <td style="font-size:0.8rem; color:#64748b;">${item.completed_at ? item.completed_at.slice(0, 16) : '-'}</td>
+          <td>🔥 ${escapeHtml(item.combo_max)}</td>
+          <td>${escapeHtml(item.time_taken_seconds)}s</td>
+          <td style="font-size:0.8rem; color:#64748b;">${escapeHtml(item.completed_at ? String(item.completed_at).slice(0, 16) : '-')}</td>
           <td>
-            <button class="btn btn-outline" style="color:#ef4444; border-color:#fca5a5; padding:2px 8px; font-size:0.75rem;" onclick="AdminApp.deleteRecord(${item.id})">刪除</button>
+            <button class="btn btn-outline" style="color:#ef4444; border-color:#fca5a5; padding:2px 8px; font-size:0.75rem;" onclick="AdminApp.deleteRecord(${Number(item.id)})">刪除</button>
           </td>
         </tr>
       `).join("");
@@ -293,12 +295,12 @@ const AdminApp = {
           <td><strong>${t.code}</strong></td>
           <td><span style="color:${t.goal_color}; font-weight:700;">SDG ${t.goal_id} ${t.goal_name}</span></td>
           <td><span style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${t.type}</span></td>
-          <td style="font-size:0.85rem; max-width:350px;">${t.description}</td>
+          <td style="font-size:0.85rem; max-width:350px;">${escapeHtml(t.description)}</td>
           <td>
             <span style="color:${t.is_active ? '#10b981' : '#ef4444'}; font-weight:700;">${t.is_active ? '啟用' : '停用'}</span>
           </td>
           <td>
-            <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick='AdminApp.editTargetModal(${JSON.stringify(t)})'>編輯</button>
+            <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="AdminApp.editTargetModal(${escapeHtml(JSON.stringify(t))})">編輯</button>
           </td>
         </tr>
       `).join("");
@@ -319,7 +321,7 @@ const AdminApp = {
       </div>
       <div class="form-group">
         <label>細項詳細內容說明</label>
-        <textarea id="edit-target-desc" class="form-input" style="height:120px; font-size:0.9rem;">${target.description}</textarea>
+        <textarea id="edit-target-desc" class="form-input" style="height:120px; font-size:0.9rem;">${escapeHtml(target.description)}</textarea>
       </div>
       <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
         <input type="checkbox" id="edit-target-active" ${target.is_active ? 'checked' : ''} style="width:18px; height:18px;">

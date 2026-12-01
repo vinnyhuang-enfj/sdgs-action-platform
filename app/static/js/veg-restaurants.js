@@ -88,7 +88,7 @@
         tbody.innerHTML = data.items.map((r) => `
           <tr class="border-t border-slate-100 hover:bg-slate-50 align-top">
             <td class="px-3 py-2.5">${stars(r.star)}</td>
-            <td class="px-3 py-2.5 font-bold text-slate-900 min-w-[10rem]"><a href="${esc(r.url)}" target="_blank" rel="noopener" class="hover:text-emerald-700 hover:underline">${esc(r.name)}</a></td>
+            <td class="px-3 py-2.5 font-bold text-slate-900 min-w-[10rem]">${/^https?:\/\//i.test(r.url || "") ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="hover:text-emerald-700 hover:underline">${esc(r.name)}</a>` : esc(r.name)}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.category)}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.city || "—")}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.district || "—")}</td>

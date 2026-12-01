@@ -6,7 +6,12 @@ import time
 import secrets
 import os
 
-SECRET_KEY = os.getenv("SECRET_KEY", "sdgs-fgu-climate-action-super-secret-key-2026")
+SECRET_KEY = os.getenv("SECRET_KEY") or ""
+if not SECRET_KEY:
+    # Security: never sign tokens with a key that is published in the source code on a deployed server.
+    if os.getenv("VERCEL") or os.getenv("ENVIRONMENT", "").lower() in ("production", "demo"):
+        raise RuntimeError("SECRET_KEY environment variable is required")
+    SECRET_KEY = "local-development-only-" + secrets.token_hex(16)
 
 def hash_password(password: str) -> str:
     salt = "fgu_sdgs_salt_2026"

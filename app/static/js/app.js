@@ -1,4 +1,7 @@
 // SDGs and Climate Action Platform - Frontend Core v4.0 (Earth Defense Battle)
+// Security: escape server/user data before inserting into HTML (prevents stored XSS).
+const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsArg = v => escapeHtml(JSON.stringify(String(v ?? '')));
 const API_BASE = "/api";
 
 const state = {
@@ -340,8 +343,8 @@ async function handleLogin(e, explicitStudentId = null) {
         btn.type = "button";
         btn.className = "w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-xs font-semibold text-slate-800 flex justify-between items-center transition-colors";
         btn.innerHTML = `
-          <span>👤 ${s.name}</span>
-          <span class="text-[11px] text-slate-500 font-normal">[${s.unit_code || ''}] ${s.unit_name}</span>
+          <span>👤 ${escapeHtml(s.name)}</span>
+          <span class="text-[11px] text-slate-500 font-normal">[${escapeHtml(s.unit_code || '')}] ${escapeHtml(s.unit_name)}</span>
         `;
         btn.onclick = () => handleLogin(null, s.id);
         listEl.appendChild(btn);
@@ -1278,10 +1281,10 @@ function openMyWorksheetsModal() {
       <div>
         <div class="worksheet-history-summary">
           <span class="text-xs px-2 py-0.5 rounded font-bold ${statusColor}">${statusLabel}</span>
-          <h4 class="font-bold text-slate-800 text-sm">行動：${ws.center_action} (${ws.center_custom || '標準活動'})</h4>
+          <h4 class="font-bold text-slate-800 text-sm">行動：${escapeHtml(ws.center_action)} (${escapeHtml(ws.center_custom || '標準活動')})</h4>
           <span class="text-xs text-slate-400">${new Date(ws.updated_at).toLocaleString('zh-TW')}</span>
         </div>
-        ${ws.score ? `<div class="mt-2 text-xs font-bold text-emerald-700">評分：${ws.score} 分 ｜ 講師講評：${ws.teacher_comment || '無'}</div>` : ''}
+        ${ws.score ? `<div class="mt-2 text-xs font-bold text-emerald-700">評分：${escapeHtml(ws.score)} 分 ｜ 講師講評：${escapeHtml(ws.teacher_comment || '無')}</div>` : ''}
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="downloadWorksheetDocx(${ws.id})" class="cursor-pointer px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold flex items-center gap-1">
@@ -1905,11 +1908,11 @@ function renderLeaderboardTable(list, myBest) {
     tr.className = `border-b border-slate-100 hover:bg-slate-50 transition-colors ${state.user && item.user_id === state.user.id && item.account_type === (state.user.account_type || (['admin', 'teacher', 'viewer'].includes(state.user.role) ? 'staff' : 'student')) ? 'bg-emerald-50/60 font-semibold' : ''}`;
     tr.innerHTML = `
       <td class="p-3 text-center">${badge}</td>
-      <td class="p-3 font-bold text-slate-800">${item.user_name}</td>
+      <td class="p-3 font-bold text-slate-800">${escapeHtml(item.user_name)}</td>
       <td class="p-3 text-center"><span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">🥊 地球保衛戰</span></td>
-      <td class="p-3 text-right font-mono font-black text-emerald-600">${item.score.toLocaleString()}</td>
-      <td class="p-3 text-center font-mono text-slate-600">${item.max_combo}x</td>
-      <td class="p-3 text-center"><span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${item.title_earned}</span></td>
+      <td class="p-3 text-right font-mono font-black text-emerald-600">${escapeHtml(Number(item.score).toLocaleString())}</td>
+      <td class="p-3 text-center font-mono text-slate-600">${escapeHtml(item.max_combo)}x</td>
+      <td class="p-3 text-center"><span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(item.title_earned)}</span></td>
       <td class="p-3 text-right text-xs text-slate-400">${new Date(item.played_at).toLocaleDateString('zh-TW')}</td>
     `;
     container.appendChild(tr);
@@ -2094,16 +2097,16 @@ async function loadAdminWorksheets() {
         tr.className = "border-b border-slate-100 hover:bg-slate-50 text-xs";
         tr.innerHTML = `
           <td class="p-3 font-bold text-slate-700">#${w.id}</td>
-          <td class="p-3 font-semibold text-slate-800">${w.user_name}</td>
-          <td class="p-3 text-slate-500">${w.unit_name}</td>
-          <td class="p-3 font-medium text-slate-700">${w.center_action} (${w.center_custom || '標準'})</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(w.user_name)}</td>
+          <td class="p-3 text-slate-500">${escapeHtml(w.unit_name)}</td>
+          <td class="p-3 font-medium text-slate-700">${escapeHtml(w.center_action)} (${escapeHtml(w.center_custom || '標準')})</td>
           <td class="worksheet-date-range p-3 whitespace-nowrap text-slate-500"></td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold ${w.status === 'reviewed' ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-100 text-emerald-800'}">${w.status}</span></td>
-          <td class="p-3 font-bold text-emerald-700">${w.score ? w.score + '分' : '未評分'}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold ${w.status === 'reviewed' ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(w.status)}</span></td>
+          <td class="p-3 font-bold text-emerald-700">${w.score ? escapeHtml(w.score) + '分' : '未評分'}</td>
           <td class="p-3 text-right space-x-1">
             <button class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded font-semibold text-xs" onclick="viewWorksheetDetailModal(${w.id})">詳情</button>
             <button type="button" onclick="downloadWorksheetDocx(${w.id})" class="cursor-pointer inline-block px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded font-semibold text-xs">Word匯出</button>
-            <button class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded font-semibold text-xs" onclick="openGradeModal(${w.id}, '${w.user_name}', ${w.score || 0}, '${(w.teacher_comment || '').replace(/'/g, "\\'")}')">批閱評分</button>
+            <button class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded font-semibold text-xs" onclick="openGradeModal(${Number(w.id)}, ${jsArg(w.user_name)}, ${Number(w.score) || 0}, ${jsArg(w.teacher_comment || '')})">批閱評分</button>
           </td>
         `;
         tr.querySelector('.worksheet-date-range').textContent = `${w.activity_details?.start_date || '未填寫'} ～ ${w.activity_details?.end_date || '未填寫'}`;
@@ -2137,17 +2140,17 @@ window.viewWorksheetDetailModal = async function(id) {
 
     const radialHtml = (ws.radial_data || []).map((r, i) => `
       <tr class="border-b border-slate-100">
-        <td class="p-2 font-bold text-emerald-800">#${i+1} ${r.goal || ''}</td>
-        <td class="p-2 text-slate-700">${r.mechanism || ''}</td>
-        <td class="p-2 text-slate-600">${r.observable || ''}</td>
+        <td class="p-2 font-bold text-emerald-800">#${i+1} ${escapeHtml(r.goal || '')}</td>
+        <td class="p-2 text-slate-700">${escapeHtml(r.mechanism || '')}</td>
+        <td class="p-2 text-slate-600">${escapeHtml(r.observable || '')}</td>
       </tr>
     `).join("");
 
     const tradeoffHtml = (ws.tradeoff_data || []).map((t, i) => `
       <tr class="border-b border-slate-100">
-        <td class="p-2 font-bold text-emerald-900">${t.who || ''}</td>
-        <td class="p-2 text-slate-700">${t.situation || ''}</td>
-        <td class="p-2 text-slate-600">${t.how || ''}</td>
+        <td class="p-2 font-bold text-emerald-900">${escapeHtml(t.who || '')}</td>
+        <td class="p-2 text-slate-700">${escapeHtml(t.situation || '')}</td>
+        <td class="p-2 text-slate-600">${escapeHtml(t.how || '')}</td>
       </tr>
     `).join("");
 
@@ -2158,7 +2161,7 @@ window.viewWorksheetDetailModal = async function(id) {
       <div class="space-y-4 text-xs">
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
           <span class="font-bold text-slate-500">中心行動<span class="required-marker" aria-hidden="true"> *</span>：</span>
-          <span class="font-black text-slate-900 text-sm ml-2">${ws.center_action} (${ws.center_custom || '標準行動'})</span>
+          <span class="font-black text-slate-900 text-sm ml-2">${escapeHtml(ws.center_action)} (${escapeHtml(ws.center_custom || '標準行動')})</span>
           <h4 class="font-bold text-slate-500 mt-3 mb-1">活動規劃與成果：</h4>
           <p id="detailActivityDescription" class="whitespace-pre-wrap break-words text-sm text-slate-700"></p>
         </div>
@@ -2195,13 +2198,13 @@ window.viewWorksheetDetailModal = async function(id) {
 
         <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-200">
           <h4 class="font-bold text-emerald-900 mb-1">七、我的連動承諾宣言</h4>
-          <p>「我願意從 <span class="required-marker" aria-hidden="true"> *</span><u>${commit.start_action || ''}</u> 開始，希望促進 <span class="required-marker" aria-hidden="true"> *</span><u>${commit.target_1 || ''}</u> 與 <span class="required-marker" aria-hidden="true"> *</span><u>${commit.target_2 || ''}</u>，也會留意 <span class="required-marker" aria-hidden="true"> *</span><u>${commit.risk_aware || ''}</u> 的風險。一個月後，我會用 <span class="required-marker" aria-hidden="true"> *</span><u>${commit.metric || ''}</u> 來確認自己有沒有做到。」</p>
+          <p>「我願意從 <span class="required-marker" aria-hidden="true"> *</span><u>${escapeHtml(commit.start_action || '')}</u> 開始，希望促進 <span class="required-marker" aria-hidden="true"> *</span><u>${escapeHtml(commit.target_1 || '')}</u> 與 <span class="required-marker" aria-hidden="true"> *</span><u>${escapeHtml(commit.target_2 || '')}</u>，也會留意 <span class="required-marker" aria-hidden="true"> *</span><u>${escapeHtml(commit.risk_aware || '')}</u> 的風險。一個月後，我會用 <span class="required-marker" aria-hidden="true"> *</span><u>${escapeHtml(commit.metric || '')}</u> 來確認自己有沒有做到。」</p>
         </div>
 
         ${ws.score ? `
         <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-          <div class="font-bold text-emerald-900">審定成績：${ws.score} 分</div>
-          <div class="text-slate-700 mt-1">講師講評：${ws.teacher_comment || '無'}</div>
+          <div class="font-bold text-emerald-900">審定成績：${escapeHtml(ws.score)} 分</div>
+          <div class="text-slate-700 mt-1">講師講評：${escapeHtml(ws.teacher_comment || '無')}</div>
         </div>` : '<div class="text-slate-400 italic">目前尚未評分</div>'}
       </div>
     `;
@@ -2319,21 +2322,21 @@ async function loadAdminStaff(search = "") {
             ${!isPrimaryRootAdmin ? `<input type="checkbox" class="staff-cb rounded text-emerald-600" value="${s.id}" onchange="handleStaffSelectChange(${s.id}, this.checked)">` : '<span title="預設最高管理員受系統保護" class="text-emerald-600 font-bold">🔒</span>'}
           </td>
           <td class="p-3 font-mono text-slate-500">#${s.id === 5 ? 3 : s.id}</td>
-          <td class="p-3 font-bold text-slate-900">${s.name}</td>
-          <td class="p-3 text-emerald-700 font-mono font-bold">${s.email}</td>
-          <td class="p-3 text-slate-500 font-mono">${s.email_backup || '-'}</td>
-          <td class="p-3 text-slate-600 font-mono">${maskStaffPhone(s.phone)}</td>
-          <td class="p-3 font-mono text-slate-600 font-bold">${s.unit_code || 'FGU'}</td>
-          <td class="p-3 text-slate-700 font-medium">${s.unit_name || '佛光永續學院'}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+          <td class="p-3 text-emerald-700 font-mono font-bold">${escapeHtml(s.email)}</td>
+          <td class="p-3 text-slate-500 font-mono">${escapeHtml(s.email_backup || '-')}</td>
+          <td class="p-3 text-slate-600 font-mono">${escapeHtml(maskStaffPhone(s.phone))}</td>
+          <td class="p-3 font-mono text-slate-600 font-bold">${escapeHtml(s.unit_code || 'FGU')}</td>
+          <td class="p-3 text-slate-700 font-medium">${escapeHtml(s.unit_name || '佛光永續學院')}</td>
           <td class="p-3">${roleBadge}</td>
           <td class="p-3 text-right space-x-1">
             <button class="px-2.5 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded font-semibold text-[11px]"
-              onclick="openEditStudentModal(${s.id}, '${(s.name || '').replace(/'/g, "\\'")}', '${(s.email || '').replace(/'/g, "\\'")}', '${(s.email_backup || '').replace(/'/g, "\\'")}', '${(s.phone || '').replace(/'/g, "\\'")}', '${(s.unit_code || '').replace(/'/g, "\\'")}', '${(s.unit_name || '佛光永續學院').replace(/'/g, "\\'")}', '${s.role}', 'staff')">
+              onclick="openEditStudentModal(${Number(s.id)}, ${jsArg(s.name || '')}, ${jsArg(s.email || '')}, ${jsArg(s.email_backup || '')}, ${jsArg(s.phone || '')}, ${jsArg(s.unit_code || '')}, ${jsArg(s.unit_name || '佛光永續學院')}, ${jsArg(s.role)}, 'staff')">
               修改
             </button>
             ${!isPrimaryRootAdmin ? `
             <button class="px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-100 rounded font-semibold text-[11px]"
-              onclick="deleteSingleStaff(${s.id}, '${(s.name || '').replace(/'/g, "\\'")}')">
+              onclick="deleteSingleStaff(${Number(s.id)}, ${jsArg(s.name || '')})">
               刪除
             </button>` : '<span class="text-[11px] text-slate-400 px-1">預設主帳號</span>'}
           </td>
@@ -2581,22 +2584,22 @@ async function loadAdminStudents(search = state.studentSearch, page = state.stud
             <input type="checkbox" class="student-cb rounded text-emerald-600" value="${s.id}" onchange="handleStudentSelectChange(${s.id}, this.checked)">
           </td>
           <td class="p-3 font-mono text-slate-500">#${(state.studentPage - 1) * 100 + index + 1}</td>
-          <td class="p-3 font-bold text-slate-800">${s.name}</td>
-          <td class="p-3 text-slate-600 font-mono">${s.email}</td>
-          <td class="p-3 text-slate-500 font-mono">${s.email_backup || '-'}</td>
-          <td class="p-3 text-slate-600 font-mono">${s.phone}</td>
-          <td class="p-3 font-mono text-slate-600 font-bold">${s.unit_code || '-'}</td>
-          <td class="p-3 text-slate-700 font-medium">${s.unit_name || '佛光學員'}</td>
+          <td class="p-3 font-bold text-slate-800">${escapeHtml(s.name)}</td>
+          <td class="p-3 text-slate-600 font-mono">${escapeHtml(s.email)}</td>
+          <td class="p-3 text-slate-500 font-mono">${escapeHtml(s.email_backup || '-')}</td>
+          <td class="p-3 text-slate-600 font-mono">${escapeHtml(s.phone)}</td>
+          <td class="p-3 font-mono text-slate-600 font-bold">${escapeHtml(s.unit_code || '-')}</td>
+          <td class="p-3 text-slate-700 font-medium">${escapeHtml(s.unit_name || '佛光學員')}</td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             <button type="button" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded font-semibold text-[11px] whitespace-nowrap"
               onclick="openStudentAttendance(${s.id})">📚 課程登錄</button>
             <button type="button" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded font-semibold text-[11px]" onclick="openStudentAttendance(${s.id}, true)">補登錄</button>
             <button class="px-2 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded font-semibold text-[11px]"
-              onclick="openEditStudentModal(${s.id}, '${(s.name || '').replace(/'/g, "\\'")}', '${(s.email || '').replace(/'/g, "\\'")}', '${(s.email_backup || '').replace(/'/g, "\\'")}', '${(s.phone || '').replace(/'/g, "\\'")}', '${(s.unit_code || '').replace(/'/g, "\\'")}', '${(s.unit_name || '佛光學員').replace(/'/g, "\\'")}', '${s.role || 'student'}')">
+              onclick="openEditStudentModal(${Number(s.id)}, ${jsArg(s.name || '')}, ${jsArg(s.email || '')}, ${jsArg(s.email_backup || '')}, ${jsArg(s.phone || '')}, ${jsArg(s.unit_code || '')}, ${jsArg(s.unit_name || '佛光學員')}, ${jsArg(s.role || 'student')})">
               修改
             </button>
             <button class="px-2 py-1 bg-red-50 text-red-700 hover:bg-red-100 rounded font-semibold text-[11px]"
-              onclick="deleteSingleStudent(${s.id}, '${(s.name || '').replace(/'/g, "\\'")}')">
+              onclick="deleteSingleStudent(${Number(s.id)}, ${jsArg(s.name || '')})">
               刪除
             </button>
           </td>

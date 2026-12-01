@@ -180,6 +180,13 @@ def require_admin(current_user: dict = Depends(require_user)) -> dict:
     return current_user
 
 
+def require_system_admin(current_user: dict = Depends(require_admin)) -> dict:
+    """Security: only 系統管理員 may create, edit, delete or import staff accounts (prevents 講師 → 管理員 privilege escalation)."""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="權限不足，只有系統管理員可以管理管理員帳號")
+    return current_user
+
+
 install_attendance_admin(app, require_admin, get_current_user)
 install_years(app, require_admin, require_user)
 from app.nsp import install_nsp
@@ -333,8 +340,40 @@ class LoginRequest(BaseModel):
     account_type: Optional[Literal["student", "staff"]] = None
     academic_year_id: int = 1
 
+# Security: slow down password guessing (per account and per client IP, in-memory per server instance).
+_LOGIN_FAILURES: Dict[str, List[float]] = {}
+LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS = 8, 600
+
+
+def _login_keys(req, request):
+    client = request.client.host if request.client else "?"
+    forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    return ["acct:" + req.account.strip().lower(), "ip:" + (forwarded or client)]
+
+
+def _login_blocked(keys):
+    now = time.time()
+    for key in keys:
+        recent = [t for t in _LOGIN_FAILURES.get(key, []) if now - t < LOGIN_WINDOW_SECONDS]
+        _LOGIN_FAILURES[key] = recent
+        if len(recent) >= LOGIN_MAX_FAILURES * (5 if key.startswith("ip:") else 1):
+            return True
+    return False
+
+
+def _login_failed(keys):
+    now = time.time()
+    if len(_LOGIN_FAILURES) > 20000:
+        _LOGIN_FAILURES.clear()
+    for key in keys:
+        _LOGIN_FAILURES.setdefault(key, []).append(now)
+
+
 @app.post("/api/auth/login")
-def login(req: LoginRequest):
+def login(req: LoginRequest, request: Request):
+    keys = _login_keys(req, request)
+    if _login_blocked(keys):
+        raise HTTPException(status_code=429, detail="登入失敗次數過多，請 10 分鐘後再試")
     with get_accounts_db() as conn:
         ensure_users_seeded(conn)
         cursor = conn.cursor()
@@ -358,6 +397,7 @@ def login(req: LoginRequest):
         valid = [row for row in matches if (account_type == "student" and pwd == row["phone"]) or
                  verify_password(pwd, row["password_hash"])]
         if not valid:
+            _login_failed(keys)
             raise HTTPException(status_code=400, detail="帳號或密碼錯誤，請重新輸入")
         if account_type == "student":
             valid = [row for row in valid if row["id"] in snapshots]
@@ -508,7 +548,7 @@ def list_worksheets(
             params.extend([s, s, s])
             
         query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?"
-        params.extend([limit, offset])
+        params.extend([min(max(1, limit), 500), max(0, offset)])
         
         cursor.execute(query, params)
         rows = [dict(r) for r in cursor.fetchall()]
@@ -801,16 +841,24 @@ def update_game_settings_api(req: GameSettingsModel, user: dict = Depends(requir
     }
 
 class GameScoreSubmit(BaseModel):
-    game_type: Optional[str] = "earth_defense"
-    score: int
-    max_combo: int
-    earth_health: int
-    risks_solved: int
-    title_earned: str
+    game_type: Literal["earth_defense"] = "earth_defense"
+    score: int = Field(ge=0)
+    max_combo: int = Field(ge=0, le=10000)
+    earth_health: int = Field(ge=0, le=1000)
+    risks_solved: int = Field(ge=0, le=10000)
+    title_earned: str = Field(min_length=1, max_length=40)
 
 @app.post("/api/game/submit-score")
 def submit_game_score(req: GameScoreSubmit, user: dict = Depends(require_user)):
     with get_db() as conn:
+        # Security: reject impossible scores so the leaderboard cannot be forged with arbitrary numbers.
+        settings = get_game_settings(conn)
+        spawns = int(float(settings.get("game_duration", 45)) * 1000 / max(200, float(settings.get("card_speed_ms", 1000)))) + 2
+        best_hit = max(float(settings.get("monster_pts", 100)) * 2.5, float(settings.get("bonus_pts", 500)))
+        if req.title_earned not in ("🌱 綠野見習巡邏員", "🌿 森林生態保衛者", "🌟 星級永續特警隊", "🌌 綠野傳奇守護神"):
+            raise HTTPException(status_code=400, detail="稱號資料不正確，無法登錄")
+        if req.score > spawns * best_hit or req.max_combo > spawns or req.risks_solved > spawns:
+            raise HTTPException(status_code=400, detail="成績資料不合理，無法登錄")
         cursor = conn.cursor()
         cursor.execute("""
         INSERT INTO game_scores (user_id, account_type, user_name, game_type, score, max_combo, earth_health, risks_solved, title_earned)
@@ -1056,7 +1104,7 @@ def create_student(req: StudentSaveSchema, user: dict = Depends(require_admin)):
     return save_account(req, "student")
 
 @app.post("/api/admin/staff")
-def create_staff(req: StaffSaveSchema, user: dict = Depends(require_admin)):
+def create_staff(req: StaffSaveSchema, user: dict = Depends(require_system_admin)):
     return save_account(req, "admin")
 
 @app.put("/api/admin/students/{student_id}")
@@ -1064,7 +1112,7 @@ def update_student(student_id: int, req: StudentSaveSchema, user: dict = Depends
     return save_account(req, "student", student_id)
 
 @app.put("/api/admin/staff/{staff_id}")
-def update_staff(staff_id: int, req: StaffSaveSchema, user: dict = Depends(require_admin)):
+def update_staff(staff_id: int, req: StaffSaveSchema, user: dict = Depends(require_system_admin)):
     return save_account(req, "admin", staff_id)
 
 
@@ -1093,7 +1141,7 @@ def delete_single_student(student_id: int, user: dict = Depends(require_admin)):
     return delete_accounts([student_id], "student")
 
 @app.delete("/api/admin/staff/{staff_id}")
-def delete_single_staff(staff_id: int, user: dict = Depends(require_admin)):
+def delete_single_staff(staff_id: int, user: dict = Depends(require_system_admin)):
     return delete_accounts([staff_id], "admin")
 
 class BatchDeleteRequest(BaseModel):
@@ -1104,7 +1152,7 @@ def batch_delete_students(req: BatchDeleteRequest, user: dict = Depends(require_
     return delete_accounts(req.ids, "student")
 
 @app.post("/api/admin/staff/batch-delete")
-def batch_delete_staff(req: BatchDeleteRequest, user: dict = Depends(require_admin)):
+def batch_delete_staff(req: BatchDeleteRequest, user: dict = Depends(require_system_admin)):
     return delete_accounts(req.ids, "admin")
 
 class BatchImportRequest(BaseModel):
@@ -1177,13 +1225,13 @@ def export_students_xlsx(user: dict = Depends(require_admin)):
     )
 
 @app.post("/api/admin/staff/batch-import")
-def batch_import_staff(req: BatchImportRequest, user: dict = Depends(require_admin)):
+def batch_import_staff(req: BatchImportRequest, user: dict = Depends(require_system_admin)):
     validate_staff_rows(req.students)
     return import_accounts(req, "admin")
 
 
 @app.post("/api/admin/staff/import-xlsx")
-def import_staff_xlsx(file: UploadFile = File(...), user: dict = Depends(require_admin)):
+def import_staff_xlsx(file: UploadFile = File(...), user: dict = Depends(require_system_admin)):
     if not (file.filename or "").lower().endswith(".xlsx"):
         raise HTTPException(400, "請選擇 XLSX 檔案")
     staff = read_roster(file.file.read(2 * 1024 * 1024 + 1), staff=True)
@@ -1253,8 +1301,8 @@ def export_staff_csv(user: dict = Depends(require_admin)):
 
 # --- Grading with Email Send to Student ---
 class GradeSubmit(BaseModel):
-    score: int
-    comment: str
+    score: int = Field(ge=0, le=100)
+    comment: str = Field(max_length=5000)
 
 @app.put("/api/admin/worksheets/{worksheet_id}/grade")
 def grade_worksheet(worksheet_id: int, req: GradeSubmit, user: dict = Depends(require_admin)):
