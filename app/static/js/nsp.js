@@ -174,6 +174,12 @@ window.NSP = (() => {
   function youtubeControls(p,host) {
     host.classList.add('nsp-custom-youtube');
     const center=document.createElement('button');center.type='button';center.className='nsp-video-toggle';center.setAttribute('aria-label','播放影片');center.innerHTML='<span>▶</span>';center.disabled=true;host.appendChild(center);
+    // 手機（Android／iOS）瀏覽器規定：YouTube 影片第一次播放必須由使用者直接點在影片上，
+    // 網頁自己的播放鈕無法代替啟動，因此觸控裝置先讓使用者點影片畫面本身。
+    const hint=document.createElement('div');hint.className='nsp-tap-hint';hint.textContent='點一下影片畫面開始播放';host.appendChild(hint);
+    const tapToStart=on=>host.classList.toggle('nsp-tap-to-start',on);
+    if(window.matchMedia&&window.matchMedia('(hover: none), (pointer: coarse)').matches)tapToStart(true);
+    p.tapToStart=()=>tapToStart(true);
     const controls=document.createElement('div');controls.className='nsp-media-controls';
     controls.innerHTML=`<button type="button" data-media="play" aria-label="播放" disabled>▶</button><input data-media="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放進度" disabled><time data-media="time">0:00 / 0:00</time><button type="button" data-media="mute" aria-label="靜音" disabled>🔊</button><input data-media="volume" type="range" min="0" max="100" value="100" aria-label="音量" disabled><button type="button" data-media="settings" aria-label="播放設定" aria-expanded="false" disabled>⚙</button><button type="button" data-media="fullscreen" aria-label="全螢幕">⛶</button><div class="nsp-speed-menu" data-media="menu" hidden><button type="button" data-media="speed">Speed <span data-media="speed-label">Normal ›</span></button><div data-media="rates" hidden><button type="button" data-media="back">‹ Speed</button><div data-media="rate-list" role="menu" aria-label="播放倍速"></div></div></div>`;
     host.appendChild(controls);
@@ -182,7 +188,11 @@ window.NSP = (() => {
     const format=value=>{const seconds=Math.max(0,Math.floor(Number(value)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;};
     let seeking=false,lastRates='';
     const closeMenu=()=>{menu.hidden=true;gear.setAttribute('aria-expanded','false');};
-    const toggle=()=>{if(!p.ready)return;closeMenu();p.yt.getPlayerState()===1?p.yt.pauseVideo():p.yt.playVideo();};
+    const toggle=()=>{if(!p.ready)return;closeMenu();
+      if(p.yt.getPlayerState()===1){p.yt.pauseVideo();return;}
+      p.yt.playVideo();
+      if(host.classList.contains('nsp-tap-to-start'))setTimeout(()=>{if(player===p&&p.ready&&![1,3].includes(p.yt.getPlayerState()))playerElement('nspSaveStatus').textContent='手機請直接點一下影片畫面開始播放。';},900);
+    };
     center.addEventListener('click',toggle);control('play').addEventListener('click',toggle);
     control('seek').addEventListener('input',()=>{seeking=true;});
     control('seek').addEventListener('change',()=>{if(p.ready){p.yt.seekTo(Number(control('seek').value)/1000*p.yt.getDuration(),true);}seeking=false;update();});
@@ -198,6 +208,7 @@ window.NSP = (() => {
     function update(){
       if(player!==p||!p.ready)return;
       const yt=p.yt,duration=yt.getDuration()||0,position=yt.getCurrentTime()||0,playing=yt.getPlayerState()===1,rate=yt.getPlaybackRate();
+      if(playing)tapToStart(false);
       center.disabled=false;center.classList.toggle('is-playing',playing);center.setAttribute('aria-label',playing?'暫停影片':'播放影片');
       for(const name of ['play','mute','volume','settings'])control(name).disabled=false;
       control('play').textContent=playing?'❚❚':'▶';control('play').setAttribute('aria-label',playing?'暫停':'播放');
@@ -243,7 +254,7 @@ window.NSP = (() => {
       const frame=youtubeFrame(videoId,l.title,Math.floor(resume),autoplay);
       playerElement('nspVideo').appendChild(frame);
       p.updateControls=youtubeControls(p,playerElement('nspVideo'));
-      try{const YT=await youtube();if(player!==p)return;p.yt=new YT.Player(frame,{events:{onReady:()=>{if(player!==p)return;if(resume>0 && p.yt.getDuration()>0)p.yt.seekTo(resume*p.yt.getDuration()/l.duration,true);p.position=()=>p.yt.getCurrentTime();p.playing=()=>p.yt.getPlayerState()===1;p.rate=()=>p.yt.getPlaybackRate();p.mediaDuration=()=>p.yt.getDuration();p.ready=true;p.updateControls();if(autoplay)p.yt.playVideo();},onPlaybackRateChange:()=>p.updateControls(),onStateChange:event=>{p.updateControls();if(event.data===0)finish(p);else if(event.data===2 && !p.ending)flush(p);},onAutoplayBlocked:()=>{if(player===p)playerElement('nspSaveStatus').textContent='已切換下一支影片，請點選播放以繼續。';},onError:()=>{if(player===p)playerElement('nspSaveStatus').textContent='影片無法播放，請確認連結及嵌入權限';}}});}catch(error){if(player===p)playerElement('nspSaveStatus').textContent=error.message;}
+      try{const YT=await youtube();if(player!==p)return;p.yt=new YT.Player(frame,{events:{onReady:()=>{if(player!==p)return;if(resume>0 && p.yt.getDuration()>0)p.yt.seekTo(resume*p.yt.getDuration()/l.duration,true);p.position=()=>p.yt.getCurrentTime();p.playing=()=>p.yt.getPlayerState()===1;p.rate=()=>p.yt.getPlaybackRate();p.mediaDuration=()=>p.yt.getDuration();p.ready=true;p.updateControls();if(autoplay)p.yt.playVideo();},onPlaybackRateChange:()=>p.updateControls(),onStateChange:event=>{p.updateControls();if(event.data===0)finish(p);else if(event.data===2 && !p.ending)flush(p);},onAutoplayBlocked:()=>{if(player!==p)return;p.tapToStart?.();playerElement('nspSaveStatus').textContent='瀏覽器暫停了自動播放，請直接點一下影片畫面開始播放。';},onError:()=>{if(player===p)playerElement('nspSaveStatus').textContent='影片無法播放，請確認連結及嵌入權限';}}});}catch(error){if(player===p)playerElement('nspSaveStatus').textContent=error.message;}
     }else{
       const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src=l.url;v.poster=coverImage(c.cover_url);v.playsInline=true;playerElement('nspVideo').appendChild(v);p.video=v;p.position=()=>v.currentTime;p.playing=()=>!v.paused&&!v.ended;p.rate=()=>v.playbackRate;p.mediaDuration=()=>v.duration;
       v.addEventListener('loadedmetadata',()=>{v.currentTime=Math.min(resume*(v.duration||l.duration)/l.duration,v.duration||0);if(autoplay)v.play().catch(()=>{if(player===p)playerElement('nspSaveStatus').textContent='已切換下一支影片，請點選播放以繼續。';});});v.addEventListener('pause',()=>{if(player===p && !p.ending)flush(p);});v.addEventListener('ended',()=>finish(p));v.addEventListener('error',()=>{if(player===p)playerElement('nspSaveStatus').textContent='影片無法播放，請使用可公開存取的影片檔案或 YouTube 網址';});

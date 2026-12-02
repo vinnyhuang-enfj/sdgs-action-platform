@@ -103,3 +103,9 @@
 
 #nspDialog.nsp-course-dialog #nspEditorError:not(:empty) { position:sticky; top:0; z-index:3; margin:0; padding:12px 24px; background:#fef2f2; border-bottom:1px solid #fecaca; }
 #nspDialog.nsp-course-dialog [aria-invalid="true"] { outline:2px solid #dc2626; outline-offset:2px; }
+
+/* 2026-12-02 手機播放修正：觸控裝置第一次播放需直接點 YouTube 影片畫面 */
+.nsp-custom-youtube.nsp-tap-to-start iframe { pointer-events:auto; }
+.nsp-custom-youtube.nsp-tap-to-start .nsp-video-toggle { display:none; }
+.nsp-tap-hint { display:none; position:absolute; left:50%; top:12px; transform:translateX(-50%); z-index:2; padding:6px 14px; border-radius:999px; background:#0f172acc; color:#fff; font-size:13px; font-weight:700; white-space:nowrap; pointer-events:none; }
+.nsp-tap-to-start .nsp-tap-hint { display:block; }
