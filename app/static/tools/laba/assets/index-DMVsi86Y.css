@@ -13,3 +13,5 @@ body h3, body h4, body h5, body h6 { font-weight: 700 !important; }
 body .font-light, body .font-normal, body .font-medium { font-weight: 400 !important; }
 body .font-semibold { font-weight: 700 !important; }
 body small:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body figcaption, body caption, body .text-xs:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body [class*="text-[10px]"]:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black), body [class*="text-[11px]"]:not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) { font-weight: 300; }
+
+/* ingredient icons 20261204 */.laba-ing-cell{display:flex;align-items:center;gap:10px}.laba-ing-icon{width:40px;height:40px;flex:0 0 40px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.08))}.laba-ing-text{min-width:0}@media (max-width:640px){.laba-ing-cell{gap:8px}.laba-ing-icon{width:32px;height:32px;flex-basis:32px}}
